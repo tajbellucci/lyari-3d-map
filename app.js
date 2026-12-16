@@ -300,9 +300,14 @@
       new maplibregl.Marker({ element: el }).setLngLat(x.coords).addTo(map);
     });
   }
-  try { startMap(); } catch (e) { $("map-fail").hidden = false; map = null; }
+  function mapFailed(err) {
+    $("map-fail").hidden = false;
+    if (params.get("debug") && err) $("map-fail").textContent += " [" + String(err.message || err) + "]";
+  }
+  try { startMap(); } catch (e) { mapFailed(e); map = null; }
   if (map) map.on("error", function (e) {
-    if (e && e.error && /webgl/i.test(String(e.error.message || ""))) $("map-fail").hidden = false;
+    if (params.get("debug")) console.log("map error", e && e.error);
+    if (e && e.error && /webgl/i.test(String(e.error.message || ""))) mapFailed(e.error);
   });
 
   // ---------- data ----------
