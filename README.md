@@ -9,7 +9,7 @@ Residents of Lyari, Karachi report water, sewerage and electricity problems for 
 
 1. Tap the link (it works on any phone browser, no app, no account).
 2. Pick the problem: no water, sewerage overflow or no electricity. A "fixed" button records when supply comes back.
-3. Pick how long, then the area and street number. A photo is optional, and only for sewerage.
+3. Pick how long, then the area. The street or a nearby landmark is optional, because some areas have no street numbers. A photo is optional, and only for sewerage.
 
 Privacy rules:
 
