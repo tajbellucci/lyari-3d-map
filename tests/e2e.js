@@ -40,8 +40,8 @@ function stubML(w,log){
 function mapPage(url,{qs='',noLib=false,lang}={}){
   const log={};
   let html=fs.readFileSync(R+'index.html','utf8').replace('<script src="config.js"></script>','<script>'+cfg(url)+'</script>')
-    .replace('<script src="mohallas.js"></script>',inline('mohallas.js')).replace('<script src="issues-data.js"></script>',inline('issues-data.js'))
-    .replace(/<script src="https:\/\/unpkg[^>]*><\/script>/,'').replace('<script src="app.js"></script>',inline('app.js'));
+    .replace('<script src="mohallas.js"></script>',inline('mohallas.js')).replace(/<script src="issues-data.js[^"]*"><\/script>/,inline('issues-data.js'))
+    .replace(/<script src="https:\/\/unpkg[^>]*><\/script>/,'').replace(/<script src="app.js[^"]*"><\/script>/,inline('app.js'));
   const errs=[];
   const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://tajbellucci.github.io/lyari-3d-map/'+qs,beforeParse(w){w.fetch=fakeFetch;if(!noLib)stubML(w,log);if(lang)w.localStorage.setItem('lom-lang',lang);w.addEventListener('error',e=>errs.push(e.message));}});
   dom.virtualConsole.on('jsdomError',e=>errs.push(String(e.message||e)));
