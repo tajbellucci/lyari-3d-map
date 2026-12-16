@@ -1,7 +1,7 @@
 const ISSUES = [
   // ---- 12 REAL ISSUES ----
   {
-    titleUrdu: "\u067e\u0627\u0646\u06cc \u06a9\u0627 \u0628\u062d\u0631\u0627\u0646 - 1 \u0645\u06be\u06cc\u0646\u06d2 \u0633\u06d2 \u067e\u0627\u0646\u06cc \u0646\u06be\u06cc\u06ba",
+    titleUrdu: "پانی کا بحران - ایک مہینے سے پانی نہیں",
     title: "WATER CRISIS - NO WATER FOR 1 MONTH (July 2026)",
     cat: "infra", sev: "critical",
     loc: "UC-5 Baghdadi, UC-6 Moosa Lane, UC-7 Shah Baig Line",
@@ -100,7 +100,7 @@ const ISSUES = [
     ]
   },
   {
-    titleUrdu: "\u0628\u062c\u0644\u06cc \u06a9\u06cc \u0628\u06be\u0627\u0631\u06cc - \u0631\u0648\u0632\u0627\u0646\u06d2 14-16 \u063a\u06be\u0646\u0679\u06d2",
+    titleUrdu: "بجلی کی لوڈشیڈنگ - روزانہ 14 سے 16 گھنٹے",
     title: "K-ELECTRIC BLACKOUTS - 14-16 HOURS DAILY (2026)",
     cat: "infra", sev: "critical",
     loc: "Lyari Town (all 13 UCs)",
@@ -196,8 +196,8 @@ const ISSUES = [
     ]
   },
   {
-    titleUrdu: "\u0633\u0691\u06a9\u06cc\u06ba \u062a\u0628\u0627\u06c1 - 11.9 \u0627\u0631\u0628 \u0686\u06be\u06cc\u0646\u06d2 \u06af\u06d2",
-    title: "ROAD DESTRUCTION - RS 11.9 BILLION STOLEN",
+    titleUrdu: "سڑکیں تباہ - 11.9 ارب ادا ہوئے، مرمت نہیں ہوئی",
+    title: "ROAD DAMAGE - RS 11.9 BILLION PAID, ROADS NOT RESTORED",
     cat: "infra", sev: "critical",
     loc: "Lyari & across Karachi",
     coords: [66.9940, 24.8690],
@@ -288,7 +288,7 @@ const ISSUES = [
     ]
   },
   {
-    titleUrdu: "\u0639\u0645\u0627\u0631\u062a\u06cc\u06ba \u06af\u0631 \u0631\u06c1\u06cc \u06be\u06cc\u0628\u06cc\u0646 - 27 \u0645\u0631\u062f\u06d2",
+    titleUrdu: "عمارتیں گر رہی ہیں - 27 اموات، 107 خطرناک عمارتیں",
     title: "BUILDING COLLAPSES - 27 DEAD, 107 DANGEROUS STRUCTURES",
     cat: "infra", sev: "critical",
     loc: "Baghdadi / Ramaswami Quarters",
@@ -376,7 +376,7 @@ const ISSUES = [
     ]
   },
   {
-    titleUrdu: "\u0635\u06be\u062a \u06a9\u06cc \u0633\u06c1\u0648\u0644\u06cc\u0627\u062a \u06a9\u0627 \u0632\u0648\u0627\u0644",
+    titleUrdu: "صحت کا نظام تباہی کے قریب",
     title: "HEALTHCARE SYSTEM NEAR-COLLAPSE",
     cat: "social", sev: "critical",
     loc: "Lyari General Hospital",
@@ -528,7 +528,7 @@ const ISSUES = [
     ]
   },
   {
-    titleUrdu: "نشے کی عادت",
+    titleUrdu: "منشیات کی لت - ہیروئن اور آئس",
     title: "DRUG ADDICTION - HEROIN & CRYSTAL METH",
     cat: "social", sev: "severe",
     loc: "Miran Naka",
@@ -593,7 +593,7 @@ const ISSUES = [
     ]
   },
   {
-    titleUrdu: "گندگی اور نالیوں کا پانی",
+    titleUrdu: "سیوریج کا نظام ابل رہا ہے",
     title: "SEWERAGE SYSTEM OVERFLOW",
     cat: "social", sev: "severe",
     loc: "Khadda Market",
@@ -656,7 +656,7 @@ const ISSUES = [
     ]
   },
   {
-    titleUrdu: "کچرا اور صفائی",
+    titleUrdu: "کچرا اور صفائی کا بحران",
     title: "GARBAGE & SOLID WASTE CRISIS",
     cat: "social", sev: "severe",
     loc: "Nayaabad",
@@ -717,7 +717,7 @@ const ISSUES = [
     ]
   },
   {
-    titleUrdu: "مون سوز بارشیں اور سیلاب",
+    titleUrdu: "مون سون بارشیں اور سیلاب",
     title: "MONSOON RAINS & FLASH FLOODS",
     cat: "social", sev: "critical",
     loc: "Katchi Katchi Abadi (Lyari River)",
@@ -780,7 +780,7 @@ const ISSUES = [
     ]
   },
   {
-    titleUrdu: "سیکھوں اور قانون و نظام",
+    titleUrdu: "جرائم، گینگ اور امن و امان",
     title: "CRIME, GANGS & LAW & ORDER",
     cat: "social", sev: "critical",
     loc: "Aath Chowk",
@@ -843,7 +843,7 @@ const ISSUES = [
     ]
   },
   {
-    titleUrdu: "غربت اور بیروزگاری",
+    titleUrdu: "غربت اور نوجوانوں کی بیروزگاری",
     title: "POVERTY & YOUTH UNEMPLOYMENT",
     cat: "social", sev: "critical",
     loc: "Chakiwara",
@@ -963,6 +963,7 @@ const ISSUES = [
       { t: "Community Submission", u: "" },
     ],
     isSubmitted: true,
+    unverified: true, // no record of who sent this; hidden until Taj confirms it came from a real resident
     submittedBy: "UC-5 Baghdadi Resident",
     submittedAt: "2026-01-15T10:30:00Z",
   },
@@ -1024,6 +1025,7 @@ const ISSUES = [
       { t: "Community Submission", u: "" },
     ],
     isSubmitted: true,
+    unverified: true, // no record of who sent this; hidden until Taj confirms it came from a real resident
     submittedBy: "UC-6 Moosa Lane Resident",
     submittedAt: "2026-01-15T11:00:00Z",
   },
@@ -1085,6 +1087,7 @@ const ISSUES = [
       { t: "Community Submission", u: "" },
     ],
     isSubmitted: true,
+    unverified: true, // no record of who sent this; hidden until Taj confirms it came from a real resident
     submittedBy: "UC-7 Shahbaig Resident",
     submittedAt: "2026-01-15T11:30:00Z",
   },
@@ -1146,7 +1149,20 @@ const ISSUES = [
       { t: "Community Submission", u: "" },
     ],
     isSubmitted: true,
+    unverified: true, // no record of who sent this; hidden until Taj confirms it came from a real resident
     submittedBy: "UC-9 Ragiwara Resident",
     submittedAt: "2026-01-15T12:00:00Z",
   },
 ];
+
+// ---- Lyari Open Map clean-up (Dec 2026) ----
+// 1. Hide community entries that have no record of a real sender.
+// 2. Drop placeholder images (text on a coloured box), which read as fake photos.
+for (let i = ISSUES.length - 1; i >= 0; i--) {
+  if (ISSUES[i].unverified) ISSUES.splice(i, 1);
+}
+ISSUES.forEach(issue => {
+  if (Array.isArray(issue.images)) {
+    issue.images = issue.images.filter(u => !/placehold\.co/.test(u));
+  }
+});

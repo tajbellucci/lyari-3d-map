@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>اپنی گلی بتائیں | لیاری اوپن میپ</title>
+<meta name="description" content="لیاری اوپن میپ: پانی، گٹر یا بجلی کا مسئلہ تین ٹیپ میں بتائیں۔ نام یا فون نمبر نہیں چاہیے۔" />
+<meta property="og:title" content="اپنی گلی کا مسئلہ بتائیں | لیاری اوپن میپ" />
+<meta property="og:description" content="پانی، گٹر یا بجلی۔ تین ٹیپ، نام نہیں، فون نمبر نہیں۔" />
+<meta name="theme-color" content="#0f172a" />
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#f8fafc; --muted:#94a3b8;
+          --water:#38bdf8; --sewer:#b45309; --power:#facc15; --ok:#22c55e; --warn:#f97316; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--text); }
+  body { font-family:"Noto Naskh Arabic","Jameel Noori Nastaleeq","Segoe UI",Tahoma,sans-serif;
+         font-size:19px; line-height:1.7; padding:16px 16px 40px; max-width:520px; margin:0 auto; }
+  header { text-align:center; margin-bottom:14px; }
+  header h1 { font-size:24px; margin:0; }
+  header p { margin:4px 0 0; color:var(--muted); font-size:16px; }
+  .test { background:var(--warn); color:#111; border-radius:10px; padding:8px 12px; font-size:15px; margin-bottom:12px; display:none; }
+  .progress { display:flex; gap:6px; margin:10px 0 16px; }
+  .progress span { flex:1; height:5px; border-radius:3px; background:var(--line); }
+  .progress span.on { background:var(--text); }
+  h2 { font-size:21px; margin:0 0 12px; }
+  .grid { display:grid; gap:10px; }
+  .grid.two { grid-template-columns:1fr 1fr; }
+  button.big { width:100%; border:2px solid var(--line); background:var(--card); color:var(--text);
+               border-radius:16px; padding:16px 14px; font:inherit; font-size:21px; text-align:right;
+               display:flex; align-items:center; gap:12px; cursor:pointer; min-height:64px; }
+  button.big small { display:block; font-size:13px; color:var(--muted); font-family:system-ui,sans-serif; direction:ltr; text-align:right; }
+  button.big .dot { width:22px; height:22px; border-radius:50%; flex:none; }
+  button.big:active, button.big.sel { border-color:var(--text); background:#273449; }
+  button.small { font-size:17px; min-height:52px; padding:10px 12px; }
+  .fixed-link { margin-top:18px; text-align:center; }
+  .fixed-link button { background:none; border:1px dashed var(--ok); color:var(--ok); border-radius:12px; padding:10px 14px; font:inherit; font-size:17px; cursor:pointer; }
+  label.field { display:block; margin:14px 0 6px; font-size:17px; }
+  input[type=text] { width:100%; font:inherit; font-size:22px; padding:12px 14px; border-radius:12px; border:2px solid var(--line);
+                     background:var(--card); color:var(--text); }
+  input[type=text]:focus { outline:none; border-color:var(--text); }
+  .row { display:flex; gap:10px; margin-top:18px; }
+  .btn { flex:1; border:0; border-radius:14px; padding:14px; font:inherit; font-size:20px; cursor:pointer; }
+  .btn.primary { background:var(--text); color:var(--bg); font-weight:700; }
+  .btn.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); flex:0 0 30%; }
+  .btn:disabled { opacity:.45; }
+  .consent { display:flex; gap:10px; align-items:flex-start; background:var(--card); border-radius:12px; padding:12px; margin-top:14px; font-size:16px; }
+  .consent input { width:24px; height:24px; flex:none; margin-top:4px; }
+  .note { color:var(--muted); font-size:15px; margin-top:8px; }
+  .photo { margin-top:12px; }
+  .photo input { display:none; }
+  .photo label { display:inline-block; border:1px dashed var(--line); border-radius:12px; padding:10px 14px; cursor:pointer; font-size:17px; }
+  .photo img { display:block; max-width:100%; border-radius:10px; margin-top:8px; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .done { text-align:center; }
+  .done .tick { font-size:56px; line-height:1; }
+  .done .count { background:var(--card); border-radius:14px; padding:14px; margin:14px 0; font-size:18px; }
+  a.btn { display:block; text-align:center; text-decoration:none; margin-top:10px; }
+  .wa { background:#22c55e; color:#06240f; font-weight:700; }
+  .map { background:var(--card); color:var(--text); border:1px solid var(--line); }
+  .err { color:var(--warn); font-size:16px; margin-top:8px; min-height:1em; }
+  .step { display:none; }
+  .step.on { display:block; }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:28px; font-family:system-ui,sans-serif; direction:ltr; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>لیاری اوپن میپ</h1>
+  <p>اپنی گلی کا مسئلہ بتائیں۔ نام یا فون نمبر نہیں چاہیے۔</p>
+</header>
+
+<div class="test" id="test-banner">ٹیسٹ موڈ: یہ رپورٹ ابھی کہیں نہیں جائے گی۔</div>
+<div class="progress" id="progress"><span></span><span></span><span></span></div>
+
+<!-- Step 1: what is the problem -->
+<section class="step on" id="s1">
+  <h2>کیا مسئلہ ہے؟</h2>
+  <div class="grid">
+    <button class="big" data-issue="water"><span class="dot" style="background:var(--water)"></span><span>پانی نہیں آ رہا<small>No water</small></span></button>
+    <button class="big" data-issue="sewerage"><span class="dot" style="background:var(--sewer)"></span><span>گٹر / سیوریج ابل رہا ہے<small>Sewerage overflow</small></span></button>
+    <button class="big" data-issue="electricity"><span class="dot" style="background:var(--power)"></span><span>بجلی نہیں ہے<small>No electricity</small></span></button>
+  </div>
+  <div class="fixed-link"><button id="fixed-btn" type="button">مسئلہ حل ہو گیا؟ یہاں بتائیں</button></div>
+</section>
+
+<!-- Step 1b: what got fixed -->
+<section class="step" id="s1b">
+  <h2>کیا ٹھیک ہو گیا؟</h2>
+  <div class="grid">
+    <button class="big" data-fixed="water"><span class="dot" style="background:var(--ok)"></span><span>پانی واپس آ گیا<small>Water is back</small></span></button>
+    <button class="big" data-fixed="sewerage"><span class="dot" style="background:var(--ok)"></span><span>گٹر صاف ہو گیا<small>Sewerage fixed</small></span></button>
+    <button class="big" data-fixed="electricity"><span class="dot" style="background:var(--ok)"></span><span>بجلی بحال ہو گئی<small>Power is back</small></span></button>
+  </div>
+  <div class="row"><button class="btn ghost" data-back="s1">واپس</button></div>
+</section>
+
+<!-- Step 2: how long -->
+<section class="step" id="s2">
+  <h2 id="s2-title">کب سے؟</h2>
+  <div class="grid" id="dur-grid"></div>
+  <div class="row"><button class="btn ghost" data-back="s1">واپس</button></div>
+</section>
+
+<!-- Step 3: where -->
+<section class="step" id="s3">
+  <h2>کون سا علاقہ؟</h2>
+  <div class="grid two" id="area-grid"></div>
+  <div id="other-wrap" style="display:none">
+    <label class="field" for="other-area">علاقے کا نام لکھیں</label>
+    <input type="text" id="other-area" maxlength="40" autocomplete="off" />
+  </div>
+  <label class="field" for="street">گلی نمبر یا گلی کا نام</label>
+  <input type="text" id="street" maxlength="24" inputmode="numeric" autocomplete="off" placeholder="مثلاً 7" />
+  <p class="note">اپنا مکان نمبر نہ لکھیں۔ صرف گلی کافی ہے۔</p>
+
+  <div class="photo" id="photo-wrap" style="display:none">
+    <label for="photo">تصویر لگائیں (ضروری نہیں)</label>
+    <input type="file" id="photo" accept="image/*" />
+    <img id="photo-preview" alt="" hidden />
+    <p class="note">تصویر میں کسی کا چہرہ یا گھر کا نمبر نہ ہو۔ تصویر نقشے پر نہیں دکھائی جاتی۔</p>
+  </div>
+
+  <label class="consent"><input type="checkbox" id="consent" /> <span>میں اپنی گلی کا سچا حال بتا رہا/رہی ہوں۔ یہ رپورٹ بغیر نام کے نقشے پر گنی جا سکتی ہے۔</span></label>
+  <div class="hp" aria-hidden="true"><label>Website <input type="text" id="website" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="err" id="err"></div>
+  <div class="row">
+    <button class="btn ghost" id="back3">واپس</button>
+    <button class="btn primary" id="send">بھیجیں</button>
+  </div>
+</section>
+
+<!-- Done -->
+<section class="step done" id="s4">
+  <div class="tick">✓</div>
+  <h2>شکریہ! آپ کی گلی شامل ہو گئی۔</h2>
+  <div class="count" id="count-box">ہر رپورٹ گنی جاتی ہے۔ ایک شکایت نظر انداز ہو سکتی ہے، سو شکایتیں نہیں۔</div>
+  <p class="note">جب کسی گلی سے 3 یا زیادہ لوگ بتائیں، وہ گلی نقشے پر دکھائی دیتی ہے۔ ہر ہفتے یہ گنتی متعلقہ اداروں کو بھیجی جاتی ہے۔</p>
+  <a class="btn wa" id="wa-share" href="#" target="_blank" rel="noopener">واٹس ایپ پر اپنے محلے کو بھیجیں</a>
+  <a class="btn map" href="../">نقشہ دیکھیں</a>
+  <button class="btn ghost" style="width:100%;margin-top:10px" id="again">ایک اور مسئلہ بتائیں</button>
+</section>
+
+<footer>Lyari Open Map · no names, no phone numbers · <a href="../">map</a></footer>
+
+<script src="../config.js"></script>
+<script src="../mohallas.js"></script>
+<script>
+(function () {
+  var CFG = window.LYARI_OPEN_MAP || {};
+  var AREAS = window.LYARI_MOHALLAS || [];
+  var URL_ = (CFG.REPORTS_URL || "").trim();
+  var TEST = !URL_;
+  var QUEUE_KEY = "lom-queue", DEVICE_KEY = "lom-device", SENT_KEY = "lom-sent";
+  var state = { kind: "problem", issue: null, duration: null, area: null, photo: null };
+
+  if (TEST) document.getElementById("test-banner").style.display = "block";
+
+  // A random id kept only on this phone, so one phone can't flood the map.
+  // It is not linked to a name or number.
+  function deviceId() {
+    var id = localStorage.getItem(DEVICE_KEY);
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+      localStorage.setItem(DEVICE_KEY, id);
+    }
+    return id;
+  }
+  function today() { return new Date().toISOString().slice(0, 10); }
+
+  var DURATIONS = {
+    water:       { title: "کب سے پانی نہیں آیا؟", opts: [["today","آج سے"],["2-3d","2 سے 3 دن"],["week+","ایک ہفتے سے زیادہ"],["month+","ایک مہینے سے زیادہ"]] },
+    sewerage:    { title: "کب سے گٹر ابل رہا ہے؟", opts: [["today","آج سے"],["2-3d","2 سے 3 دن"],["week+","ایک ہفتے سے زیادہ"],["month+","ایک مہینے سے زیادہ"]] },
+    electricity: { title: "آج کتنے گھنٹے بجلی نہیں تھی؟", opts: [["0-4h","4 گھنٹے تک"],["4-8h","4 سے 8 گھنٹے"],["8-12h","8 سے 12 گھنٹے"],["12h+","12 گھنٹے سے زیادہ"]] }
+  };
+
+  var steps = ["s1", "s1b", "s2", "s3", "s4"];
+  function show(id) {
+    steps.forEach(function (s) { document.getElementById(s).classList.toggle("on", s === id); });
+    var n = { s1: 1, s1b: 1, s2: 2, s3: 3, s4: 3 }[id];
+    var bars = document.querySelectorAll("#progress span");
+    for (var i = 0; i < bars.length; i++) bars[i].classList.toggle("on", i < n);
+    window.scrollTo(0, 0);
+  }
+
+  // Step 1
+  document.querySelectorAll("[data-issue]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.kind = "problem"; state.issue = b.dataset.issue;
+      var d = DURATIONS[state.issue];
+      document.getElementById("s2-title").textContent = d.title;
+      var g = document.getElementById("dur-grid"); g.innerHTML = "";
+      d.opts.forEach(function (o) {
+        var x = document.createElement("button");
+        x.className = "big small"; x.textContent = o[1];
+        x.addEventListener("click", function () { state.duration = o[0]; toStep3(); });
+        g.appendChild(x);
+      });
+      show("s2");
+    });
+  });
+  document.getElementById("fixed-btn").addEventListener("click", function () { show("s1b"); });
+  document.querySelectorAll("[data-fixed]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.kind = "fixed"; state.issue = b.dataset.fixed; state.duration = null; toStep3();
+    });
+  });
+  document.querySelectorAll("[data-back]").forEach(function (b) {
+    b.addEventListener("click", function () { show(b.dataset.back); });
+  });
+
+  // Step 3
+  var areaGrid = document.getElementById("area-grid");
+  AREAS.concat([{ id: "other", ur: "دوسرا علاقہ", en: "Other area" }]).forEach(function (a) {
+    var x = document.createElement("button");
+    x.className = "big small"; x.type = "button";
+    x.innerHTML = "<span>" + a.ur + "<small>" + a.en + "</small></span>";
+    x.addEventListener("click", function () {
+      state.area = a.id;
+      areaGrid.querySelectorAll("button").forEach(function (y) { y.classList.remove("sel"); });
+      x.classList.add("sel");
+      document.getElementById("other-wrap").style.display = a.id === "other" ? "block" : "none";
+    });
+    areaGrid.appendChild(x);
+  });
+  function toStep3() {
+    var showPhoto = state.kind === "problem" && state.issue === "sewerage";
+    document.getElementById("photo-wrap").style.display = showPhoto ? "block" : "none";
+    if (!showPhoto) state.photo = null;
+    document.getElementById("err").textContent = "";
+    show("s3");
+  }
+  document.getElementById("back3").addEventListener("click", function () {
+    show(state.kind === "fixed" ? "s1b" : "s2");
+  });
+
+  // Photo: resized on the phone. Re-drawing it removes location and camera data.
+  document.getElementById("photo").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var img = new Image(), r = new FileReader();
+    r.onload = function () { img.src = r.result; };
+    img.onload = function () {
+      var max = 900, w = img.width, h = img.height, k = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      state.photo = c.toDataURL("image/jpeg", 0.7);
+      var p = document.getElementById("photo-preview"); p.src = state.photo; p.hidden = false;
+    };
+    r.readAsDataURL(f);
+  });
+
+  // Send
+  function post(payload) {
+    return fetch(URL_, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().catch(function () { return { ok: true }; }); });
+  }
+  function flushQueue() {
+    if (TEST || !navigator.onLine) return;
+    var q = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    if (!q.length) return;
+    localStorage.setItem(QUEUE_KEY, "[]");
+    q.forEach(function (p) {
+      post(p).catch(function () {
+        var q2 = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); q2.push(p);
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(q2));
+      });
+    });
+  }
+
+  document.getElementById("send").addEventListener("click", function () {
+    var err = document.getElementById("err");
+    var street = document.getElementById("street").value.trim();
+    var other = document.getElementById("other-area").value.trim();
+    if (!state.area) { err.textContent = "علاقہ چنیں۔"; return; }
+    if (state.area === "other" && !other) { err.textContent = "علاقے کا نام لکھیں۔"; return; }
+    if (!street) { err.textContent = "گلی نمبر لکھیں۔"; return; }
+    if (!document.getElementById("consent").checked) { err.textContent = "نیچے والے خانے پر ٹک کریں۔"; return; }
+    if (document.getElementById("website").value) { show("s4"); return; } // bots fill hidden fields
+
+    var sentKey = state.kind + ":" + state.issue + ":" + today();
+    var sent = JSON.parse(localStorage.getItem(SENT_KEY) || "{}");
+    if (sent[sentKey]) { err.textContent = "آپ آج یہ رپورٹ بھیج چکے ہیں۔ کل دوبارہ بتا سکتے ہیں۔"; return; }
+
+    var payload = {
+      v: 1, kind: state.kind, issue: state.issue, duration: state.duration,
+      area: state.area, areaOther: state.area === "other" ? other : "",
+      street: street, photo: state.photo, device: deviceId(),
+      ref: new URLSearchParams(location.search).get("ref") || ""
+    };
+    var btn = this; btn.disabled = true; err.textContent = "";
+
+    function finish(res) {
+      sent[sentKey] = 1; localStorage.setItem(SENT_KEY, JSON.stringify(sent));
+      var box = document.getElementById("count-box");
+      if (res && typeof res.areaToday === "number" && res.areaToday > 0) {
+        box.textContent = "آج آپ کے علاقے سے " + res.areaToday + " رپورٹیں آ چکی ہیں۔ ایک شکایت نظر انداز ہو سکتی ہے، سو شکایتیں نہیں۔";
+      }
+      btn.disabled = false; show("s4");
+    }
+    if (TEST) { finish(null); return; }
+    if (!navigator.onLine) {
+      var q = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); q.push(payload);
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); finish(null); return;
+    }
+    post(payload).then(finish).catch(function () {
+      var q = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); q.push(payload);
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); finish(null);
+    });
+  });
+
+  var shareText = "اپنی گلی کا پانی، گٹر یا بجلی کا مسئلہ لیاری اوپن میپ پر بتائیں۔ نام یا فون نمبر نہیں چاہیے: " + location.origin + location.pathname;
+  document.getElementById("wa-share").href = "https://wa.me/?text=" + encodeURIComponent(shareText);
+  document.getElementById("again").addEventListener("click", function () {
+    state = { kind: "problem", issue: null, duration: null, area: state.area, photo: null };
+    document.getElementById("consent").checked = false;
+    document.getElementById("photo-preview").hidden = true;
+    show("s1");
+  });
+
+  flushQueue();
+  window.addEventListener("online", flushQueue);
+})();
+</script>
+</body>
+</html>
