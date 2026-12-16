@@ -37,7 +37,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--electricity); o
 
 /* Map */
 main { position: fixed; inset: var(--top) 0 0 0; }
-#map { position: absolute; inset: 0; background: #dfe6ee; direction: ltr; }
+#map { position: absolute; inset: 0; background: #dfe6ee; direction: ltr; z-index: 0; isolation: isolate; }
 .lom-divicon { background: none; border: 0; }
 .lom-divicon .marker-issue { display: flex; align-items: center; justify-content: center; }
 .leaflet-tooltip.lom-count { background: transparent; border: 0; box-shadow: none; padding: 0; color: #0f172a; font-weight: 700; font-size: 12px; }
