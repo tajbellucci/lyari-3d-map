@@ -22,9 +22,13 @@ Reports go to a private Google Sheet through a small Google Apps Script (`apps-s
 
 ## Features
 
-- 3D map (MapLibre GL) with Urdu and English (Ctrl+L) and light/dark mode (Ctrl+D)
-- Community reports layer: dots by area and problem, sized by number of reports
-- 12 researched issues with sources, responsible offices and proposed fixes
+- Phone-first 3D map (MapLibre GL), Urdu first, with one English button
+- One big "report your area" button, and totals for water, sewerage, electricity and fixed
+- Areas tab: every area with its counts, bill-paid count and busiest streets (tap to fly there)
+- Issues tab: 12 researched issues, each with who is responsible, the demand and its sources
+- Share button (phone share sheet, or WhatsApp)
+- Still works as lists if the map can't load on a slow phone
+- `?demo=1` shows clearly labelled sample numbers, `?lang=en` opens in English, `?ref=tiktok` tags where visitors came from
 - Lyari Transformation Project tracker (`lyari-transformation.html`)
 
 ## Project structure
@@ -34,11 +38,21 @@ index.html            map
 report/index.html     3-tap report page (Urdu first)
 config.js             report settings (web app address, street threshold)
 mohallas.js           areas residents can pick
-reports-layer.js      community reports layer on the map
 issues-data.js        researched issues and their sources
-app.js, styles.css    map logic and styles
+app.js, styles.css    map, lists, counts and share
 apps-script/          Google Apps Script for the private Sheet
+tests/e2e.js          report page -> Sheet script -> map, end to end
+SHARE.md              links, captions and go-live steps
 ```
+
+## Testing
+
+```
+npm install jsdom
+node tests/e2e.js
+```
+
+The test sends reports through the real report page into a copy of the Sheet script, then checks that the map shows them.
 
 ## Data sources
 

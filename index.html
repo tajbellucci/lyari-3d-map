@@ -1,497 +1,92 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ur" dir="rtl">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Lyari Open Map | Karachi</title>
-<meta name="description" content="Lyari Open Map: residents report water, sewerage and electricity problems street by street, beside 12 researched issues with sources. Urdu and English." />
-<meta name="theme-color" content="#0f141a" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>لیاری اوپن میپ | Lyari Open Map</title>
+<meta name="description" content="Lyari Open Map: residents of Lyari, Karachi report water, sewerage and electricity problems for their own area in three taps, with no name or phone number." />
+<meta property="og:title" content="لیاری اوپن میپ | Lyari Open Map" />
+<meta property="og:description" content="پانی، گٹر یا بجلی کا مسئلہ؟ اپنے علاقے کا مسئلہ تین ٹیپ میں بتائیں۔ نام اور فون نمبر نہیں چاہیے۔" />
+<meta name="theme-color" content="#0f172a" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preconnect" href="https://unpkg.com" crossorigin />
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-<link rel="dns-prefetch" href="https://tiles.openfreemap.org" />
-<link rel="preload" as="style" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" />
-<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet" />
 <link href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" rel="stylesheet" />
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="styles.css" rel="stylesheet" />
-<script>if(localStorage.getItem("lyari-theme") === "light") document.body.classList.add("light");</script>
-<script defer src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script defer src="db.js"></script>
-<script defer src="issues-data.js"></script>
-<script defer src="app.js"></script>
-<script defer src="config.js"></script>
-<script defer src="mohallas.js"></script>
-<script defer src="reports-layer.js"></script>
 </head>
 <body>
 
-<!-- Grain / noise overlay -->
-<div class="grain" aria-hidden="true"></div>
+<header class="top">
+  <div class="brand">
+    <h1 data-t="title">لیاری اوپن میپ</h1>
+    <p data-t="tagline">پانی، گٹر اور بجلی کے مسائل، علاقے کے حساب سے</p>
+  </div>
+  <button id="lang" class="chip" type="button" aria-label="Switch language">English</button>
+  <button id="about-btn" class="chip round" type="button" aria-label="About">?</button>
+</header>
 
-<!-- Custom Cursor -->
-<div class="cursor" id="cursor"></div>
-<div class="cursor-follower" id="cursor-follower"></div>
+<div id="demo-banner" class="demo" hidden data-t="demo">نمونہ ڈیٹا: یہ اصل رپورٹیں نہیں ہیں</div>
 
-<!-- Preloader -->
-<div id="preloader">
-  <div class="preloader-inner">
-    <div class="preloader-line"></div>
-    <div class="preloader-logo">
-      <span class="preloader-letter" style="--i:0">L</span>
-      <span class="preloader-letter" style="--i:1">Y</span>
-      <span class="preloader-letter" style="--i:2">A</span>
-      <span class="preloader-letter" style="--i:3">R</span>
-      <span class="preloader-letter" style="--i:4">I</span>
+<main>
+  <div id="map" aria-label="Map of Lyari"></div>
+  <p id="map-fail" class="map-fail" hidden data-t="mapFail">نقشہ اس فون پر نہیں کھل سکا۔ نیچے علاقے اور مسائل کی فہرست دیکھیں۔</p>
+
+  <section id="panel" class="panel">
+    <a id="report-link" class="cta" href="report/?ref=map" data-t="cta">اپنے علاقے کا مسئلہ بتائیں</a>
+
+    <div class="counts" id="counts">
+      <span><i class="dot water"></i><b data-t="water">پانی</b> <em id="c-water">0</em></span>
+      <span><i class="dot sewerage"></i><b data-t="sewerage">گٹر</b> <em id="c-sewerage">0</em></span>
+      <span><i class="dot electricity"></i><b data-t="electricity">بجلی</b> <em id="c-electricity">0</em></span>
+      <span><i class="dot fixed"></i><b data-t="fixed">ٹھیک ہو گیا</b> <em id="c-fixed">0</em></span>
     </div>
-    <div class="preloader-progress">
-      <div class="preloader-progress-bar" id="preloader-bar"></div>
+    <p class="note" id="counts-note" data-t="soon">رپورٹیں جلد شروع ہوں گی۔</p>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab" data-tab="areas" data-t="tabAreas">علاقے</button>
+      <button type="button" class="tab" data-tab="issues" data-t="tabIssues">تحقیق شدہ مسائل (12)</button>
+      <button type="button" class="tab share" id="share" data-t="share">شیئر کریں</button>
     </div>
-    <div class="preloader-percent" id="preloader-percent">0%</div>
+    <div id="list" class="list" hidden></div>
+  </section>
+</main>
+
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true">
+  <div class="sheet-box">
+    <button type="button" class="close" data-close aria-label="Close">×</button>
+    <div id="sheet-body"></div>
   </div>
 </div>
 
-<!-- Welcome Modal -->
-<div id="welcome-overlay" class="welcome-overlay">
-  <div class="welcome-modal">
-    <button class="welcome-close" id="welcome-close" aria-label="Close">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M18 6L6 18M6 6l12 12"/>
-      </svg>
-    </button>
-    <div class="welcome-content">
-      <div class="welcome-badge">Lyari Open Map</div>
-      <h1 class="welcome-title">
-        <span class="welcome-title-line" style="--line:1">Lyari Open Map</span>
-        <span class="welcome-title-line accent" style="--line:2">Residents map their own streets</span>
-        <span class="welcome-title-line" style="--line:3">Karachi, Pakistan</span>
-      </h1>
-      <div class="welcome-divider"></div>
-      <div class="welcome-info">
-        <div class="welcome-col">
-          <h3>What is this?</h3>
-          <p>Residents of Lyari report water, sewerage and electricity problems for their own street in three taps, with no name or phone number. The map also shows 12 researched issues, each with its news sources, who is responsible and what could fix it.</p>
-        </div>
-        <div class="welcome-col">
-          <h3>How to Use</h3>
-          <ul class="welcome-steps">
-            <li><span class="step-num">1</span> Tap any numbered dot on the map to see that problem</li>
-            <li><span class="step-num">2</span> Press "Read Report" to see full details</li>
-            <li><span class="step-num">3</span> See "Who is Responsible" to know who to hold accountable</li>
-            <li><span class="step-num">4</span> Press Ctrl+L to switch to Urdu</li>
-          </ul>
-          <div class="submit-highlight">
-            <div class="submit-highlight-icon">&#9889;</div>
-            <div class="submit-highlight-text">
-              <strong>Report your street in 3 taps.</strong> No name, no phone number. Tap "Report your street", choose water, sewerage or electricity, then your area and street number. A street shows on the map once 3 or more people report it.
-            </div>
-          </div>
-          <a href="lyari-transformation.html" class="ltp-welcome-card">
-            <div class="ltp-welcome-header">
-              <span class="ltp-welcome-icon">&#x1F4CA;</span>
-              <div>
-                <strong>Lyari Transformation Project (LTP)</strong>
-                <span class="ltp-welcome-budget">Rs 25.28 Billion | 13 UCs | 2026-2029</span>
-              </div>
-            </div>
-            <p class="ltp-welcome-desc">
-              The Sindh government launched a Rs 25.28 billion project to rebuild Lyari's roads, water supply, sewerage, and electricity infrastructure across all 13 Union Councils. Tap to track progress, see budget breakdown, and view before/after mockups.
-            </p>
-            <span class="ltp-welcome-cta">Track Progress &rarr;</span>
-          </a>
-        </div>
-      </div>
-      <div class="welcome-stats">
-        <div class="welcome-stat">
-          <span class="welcome-stat-num">12</span>
-          <span class="welcome-stat-label">Researched Issues</span>
-        </div>
-        <div class="welcome-stat">
-          <span class="welcome-stat-num">13</span>
-          <span class="welcome-stat-label">Union Councils</span>
-        </div>
-        <div class="welcome-stat">
-          <span class="welcome-stat-num" id="welcome-community-count">0</span>
-          <span class="welcome-stat-label">Community Reports</span>
-        </div>
-      </div>
-      <button class="welcome-cta" id="welcome-cta">
-        <span>Explore the Map</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M5 12h14M12 5l7 7-7 7"/>
-        </svg>
-      </button>
-    </div>
-    <div class="welcome-visual">
-      <div class="welcome-grid"></div>
-      <div class="welcome-glow"></div>
-      <svg class="arch-art" viewBox="0 0 300 560" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <defs>
-          <filter id="archGlow" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="2.6" result="blur"/>
-            <feMerge>
-              <feMergeNode in="blur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-        </defs>
-        <g class="arch-wire" filter="url(#archGlow)" fill="none" stroke="var(--accent)" stroke-width="1">
-          <!-- Left pillar lattice -->
-          <g class="arch-pillar">
-            <line x1="18" y1="150" x2="18" y2="540"/>
-            <line x1="38" y1="150" x2="38" y2="540"/>
-            <line x1="18" y1="180" x2="38" y2="180"/>
-            <line x1="18" y1="230" x2="38" y2="230"/>
-            <line x1="18" y1="280" x2="38" y2="280"/>
-            <line x1="18" y1="330" x2="38" y2="330"/>
-            <line x1="18" y1="380" x2="38" y2="380"/>
-            <line x1="18" y1="180" x2="38" y2="230"/>
-            <line x1="38" y1="180" x2="18" y2="230"/>
-            <line x1="18" y1="280" x2="38" y2="330"/>
-            <line x1="38" y1="280" x2="18" y2="330"/>
-            <rect x="6" y="395" width="44" height="66" rx="2"/>
-            <line x1="12" y1="408" x2="44" y2="408"/>
-            <line x1="12" y1="418" x2="44" y2="418"/>
-            <line x1="12" y1="428" x2="38" y2="428"/>
-          </g>
-          <!-- Right pillar lattice (mirrored) -->
-          <g class="arch-pillar">
-            <line x1="262" y1="150" x2="262" y2="540"/>
-            <line x1="282" y1="150" x2="282" y2="540"/>
-            <line x1="262" y1="180" x2="282" y2="180"/>
-            <line x1="262" y1="230" x2="282" y2="230"/>
-            <line x1="262" y1="280" x2="282" y2="280"/>
-            <line x1="262" y1="330" x2="282" y2="330"/>
-            <line x1="262" y1="380" x2="282" y2="380"/>
-            <line x1="262" y1="180" x2="282" y2="230"/>
-            <line x1="282" y1="180" x2="262" y2="230"/>
-            <line x1="262" y1="280" x2="282" y2="330"/>
-            <line x1="282" y1="280" x2="262" y2="330"/>
-            <rect x="250" y="395" width="44" height="66" rx="2"/>
-            <line x1="256" y1="408" x2="288" y2="408"/>
-            <line x1="256" y1="418" x2="288" y2="418"/>
-            <line x1="256" y1="428" x2="282" y2="428"/>
-          </g>
-          <!-- Arch -->
-          <path id="archCurve" d="M28,150 C28,55 272,55 272,150"/>
-          <path d="M28,150 C28,70 272,70 272,150" stroke-opacity=".4"/>
-          <circle cx="150" cy="66" r="12"/>
-          <circle cx="150" cy="66" r="5"/>
-        </g>
-        <g class="arch-dots" fill="var(--accent)">
-          <circle cx="28" cy="150" r="2"/><circle cx="272" cy="150" r="2"/>
-          <circle cx="60" cy="94" r="1.6"/><circle cx="90" cy="70" r="1.6"/>
-          <circle cx="150" cy="55" r="1.6"/><circle cx="210" cy="70" r="1.6"/>
-          <circle cx="240" cy="94" r="1.6"/>
-        </g>
-        <text class="arch-text-en" x="150" y="0" text-anchor="middle" dominant-baseline="middle">
-          <textPath href="#archCurve" startOffset="50%">WELCOME TO LYARI</textPath>
-        </text>
-        <text class="arch-text-title" x="150" y="270" text-anchor="middle">LYARI TOWN</text>
-        <text class="arch-text-ur" x="150" y="298" text-anchor="middle" dir="rtl">لیاری میں خوش آمدید</text>
-      </svg>
-    </div>
-  </div>
-</div>
+<template id="about-ur">
+  <h2>لیاری اوپن میپ کیا ہے؟</h2>
+  <p>لیاری کے لوگ اپنے علاقے میں پانی، گٹر یا بجلی کا مسئلہ تین ٹیپ میں بتاتے ہیں۔ نقشے پر ہر علاقے کی کل رپورٹیں دکھتی ہیں۔</p>
+  <ul>
+    <li>نام، فون نمبر یا گھر کا نمبر نہیں پوچھا جاتا۔</li>
+    <li>کوئی گلی نقشے پر تب دکھتی ہے جب کم از کم 3 لوگ اس کی رپورٹ کریں۔</li>
+    <li>تصویریں نقشے پر کبھی نہیں دکھائی جاتیں۔</li>
+    <li>نمبر والے نشان 12 تحقیق شدہ مسائل ہیں، ہر ایک کے ساتھ خبروں کے ذرائع ہیں۔</li>
+  </ul>
+  <p><a href="lyari-transformation.html">لیاری ٹرانسفارمیشن پروجیکٹ کی پیش رفت دیکھیں</a></p>
+  <p class="small">نقشہ: OpenStreetMap، OpenFreeMap۔ تحقیق شدہ مسائل خبروں اور سرکاری اعلانات سے لیے گئے ہیں، اہم بات اصل ذریعے سے ضرور دیکھیں۔</p>
+</template>
+<template id="about-en">
+  <h2>What is Lyari Open Map?</h2>
+  <p>Residents of Lyari report water, sewerage and electricity problems for their own area in three taps. The map shows the totals for each area.</p>
+  <ul>
+    <li>No names, phone numbers or house numbers are asked for.</li>
+    <li>A street appears on the map only once 3 or more people report it.</li>
+    <li>Photos are never shown on the map.</li>
+    <li>The numbered markers are 12 researched issues, each with its news sources.</li>
+  </ul>
+  <p><a href="lyari-transformation.html">Track the Lyari Transformation Project</a></p>
+  <p class="small">Map: OpenStreetMap, OpenFreeMap. Researched issues come from news reports and government announcements; check the original source for anything important.</p>
+</template>
 
-<!-- Main App -->
-<div id="app">
-  <aside id="sidebar">
-    <div class="sidebar-header">
-      <div class="logo-area">
-        <div class="logo-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/>
-            <circle cx="12" cy="10" r="3"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="main-title" id="main-title" data-en="Lyari, Karachi" data-ur="لیاری، کراچی">Lyari<span class="title-accent">,</span> Karachi</h1>
-          <p class="main-subtitle" data-en="Lyari Open Map" data-ur="لیاری اوپن میپ">Lyari Open Map</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button class="submit-btn" id="submit-btn" onclick="location.href='report/'" title="Report a water, sewerage or electricity problem on your street">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
-          <span data-en="Report your street" data-ur="اپنی گلی بتائیں">Report your street</span>
-        </button>
-        <button id="lang-toggle" class="lang-btn hidden" onclick="toggleLang()" title="Toggle language (Ctrl+L)">EN / &#x0627;&#x0631;&#x062F;&#x0648;</button>
-        <button class="theme-btn" id="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">
-          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
-          </svg>
-          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-        </button>
-        <button class="info-btn" id="info-btn" title="About this project" onclick="showWelcome()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M12 16v-4M12 8h.01"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <div class="stats-row">
-      <a href="lyari-transformation.html" class="stat-card ltp-link ltp-prominent" title="Track the Rs 25.28B Lyari Transformation Project">
-        <div class="stat-icon ltp-icon-pulse" style="--accent: var(--infra)">&#x1F4CA;</div>
-        <div class="stat-content">
-          <b data-en="Rs 25.28 Billion" data-ur="₨ 25.28 ارب">Rs 25.28 Billion</b>
-          <span data-en="Lyari Transformation" data-ur="لیاری ٹرانسفارمیشن">Lyari Transformation</span>
-        </div>
-        <div class="ltp-badge">TRACK</div>
-      </a>
-      <div class="stat-card">
-        <div class="stat-icon" style="--accent: var(--infra)">&#x1F4A7;</div>
-        <div class="stat-content">
-          <b data-en="1+ Month" data-ur="1+ مہینہ">1+ Month</b>
-          <span data-en="No water" data-ur="پانی نۇشے">No water</span>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" style="--accent: var(--crit)">&#x26A1;</div>
-        <div class="stat-content">
-          <b data-en="14-16 hrs" data-ur="14-16 گھنٹے">14-16 hrs</b>
-          <span data-en="Outages" data-ur="لوڈشیڈنگ">Outages</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="filter-row">
-      <span class="filter-chip active" data-filter="all" data-en="All" data-ur="تمام">All</span>
-      <span class="filter-chip" data-filter="infra" data-en="Infra" data-ur="انفراسٹرکځر">Infra</span>
-      <span class="filter-chip" data-filter="social" data-en="Social" data-ur="سمابی">Social</span>
-      <span class="filter-chip" data-filter="env" data-en="Env" data-ur="ماحولیاتی">Env</span>
-    </div>
-
-    <div class="severity-row">
-      <span class="sev-item"><b style="background:var(--crit)"></b><span data-en="Critical" data-ur="انتہائی">Critical</span></span>
-      <span class="sev-item"><b style="background:var(--severe)"></b><span data-en="Severe" data-ur="سنگین">Severe</span></span>
-      <span class="sev-item"><b style="background:var(--high)"></b><span data-en="High" data-ur="زیادہ">High</span></span>
-    </div>
-
-    <div class="sidebar-scroll">
-      <div id="cards" class="cards-container"></div>
-
-      <div class="sidebar-footer">
-        <div class="disclaimer" id="disclaimer">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
-          <p><strong>Note:</strong> UC names and boundaries may not be fully up-to-date. Data sourced from news reports and government announcements. Verify critical information against original sources.</p>
-        </div>
-        <div class="disclaimer" id="disclaimer-ur" style="display:none">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
-          <p><strong>اطلاع:</strong> یو سی کے نام اور حدود مکمل طور پر تازہ ترین نہیں ہو سکتے۔ ڈیٹا خبروں اور سرکاری اعلانات سے لیا گیا ہے۔ اہم معلومات اصل ذرائع سے تصدیق کریں۔</p>
-        </div>
-        <!-- Admin link hidden from public view - accessible via direct URL only -->
-        <p class="credit" id="credit-en">
-          Basemap &copy; OpenStreetMap | Tiles by OpenFreeMap
-        </p>
-        <p class="credit" id="credit-ur" style="display:none">
-          بیس میپ &copy; OpenStreetMap | ٹائلز OpenFreeMap
-        </p>
-      </div>
-    </div>
-  </aside>
-
-  <div id="map">
-    <div id="titlebar">
-      <div class="titlebar-inner">
-        <span class="titlebar-dot"></span>
-        <b id="titlebar-text">Lyari Open Map</b>
-        <span class="titlebar-sep">-</span>
-        <span id="titlebar-sub">Click any marker or card for details</span>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Issue Detail Modal -->
-<div id="overlay">
-  <div id="modal">
-    <div id="modal-head">
-      <div class="top-row">
-        <div class="modal-title-area">
-          <span class="modal-issue-num" id="modal-num"></span>
-          <h2 id="modal-title"></h2>
-        </div>
-        <button id="modal-close" aria-label="Close">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6L6 18M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
-      <div class="badges" id="modal-badges"></div>
-    </div>
-    <div id="modal-body"></div>
-  </div>
-</div>
-
-<!-- Community Edit Modal -->
-<div id="edit-overlay">
-  <div id="edit-modal">
-    <div id="edit-head">
-      <div class="top-row">
-        <h2 data-en="Suggest an Edit" data-ur="ترمیم تجدید">Suggest an Edit</h2>
-        <button id="edit-close" aria-label="Close">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6L6 18M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
-      <p class="edit-subtitle" data-en="Help us correct or improve this information" data-ur="اس معلومات کو ترمیم یا بهتر بنائین میں اس کا معاونت کریں">Help us correct or improve this information</p>
-    </div>
-    <form id="edit-form" onsubmit="handleEditSubmission(event)">
-      <input type="hidden" id="edit-type" value="" />
-      <input type="hidden" id="edit-target" value="" />
-      <div class="form-row">
-        <div class="form-group">
-          <label data-en="What needs correction?" data-ur="کیا ترمیم زرورت ہے">What needs correction?</label>
-          <textarea id="edit-details" required rows="3" placeholder="e.g., Correct phone number is +92-21-XXXXXXX, or photo shows wrong person..."></textarea>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label data-en="Your Name (optional)" data-ur="آپ کا نام">Your Name (optional)</label>
-          <input type="text" id="edit-name" placeholder="Anonymous" />
-        </div>
-      </div>
-      <div class="form-actions">
-        <button type="button" class="btn-cancel" onclick="closeEditModal()" data-en="Cancel" data-ur="منسوق">Cancel</button>
-        <button type="submit" class="btn-submit" data-en="Submit Edit" data-ur="ترمیم بروجڰیں بضائع کریں">Submit Edit</button>
-      </div>
-    </form>
-    <div id="edit-success" style="display:none">
-      <div class="success-icon">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--env)" stroke-width="2">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-          <polyline points="22 4 12 14.01 9 11.01"/>
-        </svg>
-      </div>
-      <h3 data-en="Edit Submitted!" data-ur="ترمیم بضائع ہو">Edit Submitted!</h3>
-      <p data-en="Your edit will be reviewed and approved by our team. Thank you for helping improve accuracy." data-ur="آپ کی ترمیم ہماری تم تصدیق کریں ؤر اس برائی موسوعہ هوگېے۔ شکریچے کریں۔">Your edit will be reviewed and approved by our team. Thank you for helping improve accuracy.</p>
-      <button class="btn-submit" onclick="closeEditModal()" data-en="Close" data-ur="بند">Close</button>
-    </div>
-  </div>
-</div>
-
-<!-- Submit Issue Modal -->
-<div id="submit-overlay">
-  <div id="submit-modal">
-    <div id="submit-head">
-      <div class="top-row">
-        <h2 data-en="Submit New Issue" data-ur="نیا مسئلہ بروجڰیں">Submit New Issue</h2>
-        <button id="submit-close" aria-label="Close">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6L6 18M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
-      <p class="submit-subtitle" data-en="Report a crisis facing Lyari residents" data-ur="لیاری که بشرائندوں کو مصالبہ ہے برائیز کریں">Report a crisis facing Lyari residents</p>
-    </div>
-    <form id="submit-form" onsubmit="handleSubmission(event)">
-      <div class="form-row">
-        <div class="form-group">
-          <label data-en="Issue Title" data-ur="مسئلہ کا عنوان">Issue Title *</label>
-          <input type="text" id="form-title" required placeholder="e.g., Broken water main on Chakiwara Road" />
-        </div>
-      </div>
-      <div class="form-row two-col">
-        <div class="form-group">
-          <label data-en="Category" data-ur="زمرہ">Category *</label>
-          <select id="form-category" required>
-            <option value="infra">Infrastructure</option>
-            <option value="social">Social / Human</option>
-            <option value="env">Environment</option>
-            <option value="project">Transformation Project</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label data-en="Severity" data-ur="شدت">Severity *</label>
-          <select id="form-severity" required>
-            <option value="critical">Critical</option>
-            <option value="severe">Severe</option>
-            <option value="high">High</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-row two-col">
-        <div class="form-group">
-          <label data-en="Location Name" data-ur="مقام کا نام">Location Name *</label>
-          <input type="text" id="form-location" required placeholder="e.g., Chakiwara, UC-11" />
-        </div>
-        <div class="form-group">
-          <label data-en="Nearest UC" data-ur="قریبتی یونین کائنسل">Nearest UC</label>
-          <select id="form-uc">
-            <option value="UC-1: Agra Taj Colony">UC-1: Agra Taj Colony</option>
-            <option value="UC-2: Daryaabad">UC-2: Daryaabad</option>
-            <option value="UC-3: Nawabad">UC-3: Nawabad</option>
-            <option value="UC-4: Khada Memon Society">UC-4: Khada Memon Society</option>
-            <option value="UC-5: Baghdadi">UC-5: Baghdadi</option>
-            <option value="UC-6: Moosa Lane">UC-6: Moosa Lane</option>
-            <option value="UC-7: Shah Baig Line">UC-7: Shah Baig Line</option>
-            <option value="UC-8: Bihar Colony">UC-8: Bihar Colony</option>
-            <option value="UC-9: Ragiwara">UC-9: Ragiwara</option>
-            <option value="UC-10: Singo Line">UC-10: Singo Line</option>
-            <option value="UC-11: Chakiwara">UC-11: Chakiwara</option>
-            <option value="UC-12: Allama Iqbal Colony">UC-12: Allama Iqbal Colony</option>
-            <option value="UC-13: Jinnahabad-Ghulam Shah Lane">UC-13: Jinnahabad</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label data-en="Photos (optional, max 3)" data-ur="تصاویر (مرتبط، زیادتر ۇن)">Photos (optional, max 3)</label>
-          <input type="file" id="form-photos" accept="image/*" multiple />
-          <div id="photo-preview" class="photo-preview"></div>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label data-en="Description / What is happening?" data-ur="تفصیل / کیا ہو رھا ۇتنا ۇسی رھا ۇسے ۇسکی علاقہ میں ۇتنا رھا ۇسی رھا ۇسے">Description / What is happening? *</label>
-          <textarea id="form-description" required rows="3" placeholder="Describe the issue, how long it has been ongoing, and who is affected..."></textarea>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label data-en="Facts / Evidence (one per line)" data-ur="معلومات / سبوت (ہر سطھ ایک لائن)">Facts / Evidence (one per line)</label>
-          <textarea id="form-facts" rows="3" placeholder="Bullet point facts about this issue..."></textarea>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label data-en="Your Name (optional)" data-ur="آپ کا نام (مرتبط)">Your Name (optional)</label>
-          <input type="text" id="form-name" placeholder="Anonymous" />
-        </div>
-      </div>
-      <div class="form-actions">
-        <button type="button" class="btn-cancel" onclick="closeSubmitForm()" data-en="Cancel" data-ur="منسوق">Cancel</button>
-        <button type="submit" class="btn-submit" data-en="Submit Issue" data-ur="مسئلہ بروجڰیں">Submit Issue</button>
-      </div>
-    </form>
-    <div id="submit-success" style="display:none">
-      <div class="success-icon">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--env)" stroke-width="2">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-          <polyline points="22 4 12 14.01 9 11.01"/>
-        </svg>
-      </div>
-      <h3 data-en="Issue Submitted!" data-ur="مسئلہ بروجڰیں ہو ۇتنا">Issue Submitted!</h3>
-      <p data-en="Your report has been added to the map. It will appear with a 'Community' badge." data-ur="آپ کی رپورٹ نقشې پر ضمن هو چکی ہے۔ اس میں 'Community' بیڈ لگی گېے۔">Your report has been added to the map. It will appear with a 'Community' badge.</p>
-      <button class="btn-submit" onclick="closeSubmitForm()" data-en="Close" data-ur="بند">Close</button>
-    </div>
-  </div>
-</div>
-
+<script src="config.js"></script>
+<script src="mohallas.js"></script>
+<script src="issues-data.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
