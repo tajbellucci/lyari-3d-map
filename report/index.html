@@ -111,8 +111,8 @@
     <label class="field" for="other-area">علاقے کا نام لکھیں</label>
     <input type="text" id="other-area" maxlength="40" autocomplete="off" />
   </div>
-  <label class="field" for="street">گلی نمبر یا گلی کا نام</label>
-  <input type="text" id="street" maxlength="24" inputmode="numeric" autocomplete="off" placeholder="مثلاً 7" />
+  <label class="field" for="street">گلی نمبر، گلی کا نام یا قریبی جگہ (ضروری نہیں)</label>
+  <input type="text" id="street" maxlength="24" autocomplete="off" placeholder="مثلاً گلی 7 یا مسجد والی گلی" />
   <p class="note">اپنا مکان نمبر نہ لکھیں۔ صرف گلی کافی ہے۔</p>
 
   <div id="power-wrap" style="display:none">
@@ -296,7 +296,6 @@
     var other = document.getElementById("other-area").value.trim();
     if (!state.area) { err.textContent = "علاقہ چنیں۔"; return; }
     if (state.area === "other" && !other) { err.textContent = "علاقے کا نام لکھیں۔"; return; }
-    if (!street) { err.textContent = "گلی نمبر لکھیں۔"; return; }
     if (!document.getElementById("consent").checked) { err.textContent = "نیچے والے خانے پر ٹک کریں۔"; return; }
     if (document.getElementById("website").value) { show("s4"); return; } // bots fill hidden fields
 

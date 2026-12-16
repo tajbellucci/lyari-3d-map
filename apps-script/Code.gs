@@ -5,7 +5,7 @@
  * Google Sheet (Extensions > Apps Script inside the Sheet), then deploy it as
  * a web app. Setup steps are in apps-script/SETUP.md.
  *
- * What is stored: issue, how long, area, street, optional photo (saved to a
+ * What is stored: issue, how long, area, street or landmark if given, optional photo (saved to a
  * private Drive folder, never shown on the map), a random phone id used only
  * to stop one phone flooding the map, the time, and for power cuts whether
  * the bill is paid and an optional PMT (transformer) number. No names, no phone
@@ -64,7 +64,7 @@ function doPost(e) {
     var kind = clean_(p.kind, 10), issue = clean_(p.issue, 12);
     var area = clean_(p.area, 40), street = clean_(p.street, 24);
     var device = clean_(p.device, 64);
-    if (KINDS.indexOf(kind) < 0 || ISSUES.indexOf(issue) < 0 || !area || !street || !device) {
+    if (KINDS.indexOf(kind) < 0 || ISSUES.indexOf(issue) < 0 || !area || !device) {
       return json_({ ok: false, error: "missing" });
     }
 
@@ -126,7 +126,8 @@ function doGet(e) {
     var a = out.areas[area] || (out.areas[area] = { water: 0, sewerage: 0, electricity: 0, fixed: 0, electricityPaid: 0 });
     if (kind === "fixed") a.fixed++; else a[issue]++;
     if (kind === "problem" && issue === "electricity" && String(r[11]) === "yes") a.electricityPaid++;
-    var key = [area, street.toLowerCase(), issue].join("|");
+    if (!street.trim()) return; // counted for the area; no street given
+    var key = [area, street.trim().toLowerCase(), issue].join("|");
     var s = streets[key] || (streets[key] = { area: area, street: street, issue: issue, reports: 0, fixed: 0, last: t });
     if (kind === "fixed") s.fixed++; else s.reports++;
     if (t > s.last) s.last = t;
