@@ -61,7 +61,8 @@
         feats.push({ type: "Feature",
           geometry: { type: "Point", coordinates: [a.point[0] + OFFSET[k][0], a.point[1] + OFFSET[k][1]] },
           properties: { area: a.en, areaUr: a.ur, issue: k, count: c[k], fixed: c.fixed || 0,
-                        color: COLORS[k], streets: streets.join(", ") } });
+                        color: COLORS[k], streets: streets.join(", "),
+                        paid: k === "electricity" ? (c.electricityPaid || 0) : 0 } });
       });
     });
     return { type: "FeatureCollection", features: feats };
@@ -84,6 +85,7 @@
     map.on("click", "lom-reports-circles", function (e) {
       var p = e.features[0].properties, ur = isUr(), L = ur ? LABELS.ur : LABELS.en;
       var html = "<b>" + (ur ? p.areaUr : p.area) + "</b><br>" + L[p.issue] + ": <b>" + p.count + "</b>" +
+        (p.paid ? "<br>" + (ur ? "بل ادا تھا: " : "Bill paid: ") + p.paid : "") +
         (p.fixed ? "<br>" + L.fixed + ": " + p.fixed : "") +
         (p.streets ? "<br><small>" + p.streets + "</small>" : "");
       new maplibregl.Popup({ offset: 10 }).setLngLat(e.lngLat).setHTML(html).addTo(map);

@@ -58,6 +58,7 @@
   .wa { background:#22c55e; color:#06240f; font-weight:700; }
   .map { background:var(--card); color:var(--text); border:1px solid var(--line); }
   .err { color:var(--warn); font-size:16px; margin-top:8px; min-height:1em; }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
   .step { display:none; }
   .step.on { display:block; }
   footer { text-align:center; color:var(--muted); font-size:13px; margin-top:28px; font-family:system-ui,sans-serif; direction:ltr; }
@@ -114,6 +115,18 @@
   <input type="text" id="street" maxlength="24" inputmode="numeric" autocomplete="off" placeholder="مثلاً 7" />
   <p class="note">اپنا مکان نمبر نہ لکھیں۔ صرف گلی کافی ہے۔</p>
 
+  <div id="power-wrap" style="display:none">
+    <label class="field">کیا آپ کا بجلی کا بل ادا ہے؟</label>
+    <div class="grid three" id="paid-grid">
+      <button type="button" class="big small" data-paid="yes"><span>ہاں<small>Paid</small></span></button>
+      <button type="button" class="big small" data-paid="no"><span>نہیں<small>Not paid</small></span></button>
+      <button type="button" class="big small" data-paid="unsure"><span>معلوم نہیں<small>Not sure</small></span></button>
+    </div>
+    <label class="field" for="pmt">پی ایم ٹی نمبر (ضروری نہیں)</label>
+    <input type="text" id="pmt" maxlength="20" autocomplete="off" placeholder="ٹرانسفارمر پر لکھا نمبر" />
+    <p class="note">یہ نمبر گلی کے ٹرانسفارمر (پی ایم ٹی) پر لکھا ہوتا ہے۔ معلوم نہ ہو تو خالی چھوڑ دیں۔</p>
+  </div>
+
   <div class="photo" id="photo-wrap" style="display:none">
     <label for="photo">تصویر لگائیں (ضروری نہیں)</label>
     <input type="file" id="photo" accept="image/*" />
@@ -152,7 +165,7 @@
   var URL_ = (CFG.REPORTS_URL || "").trim();
   var TEST = !URL_;
   var QUEUE_KEY = "lom-queue", DEVICE_KEY = "lom-device", SENT_KEY = "lom-sent";
-  var state = { kind: "problem", issue: null, duration: null, area: null, photo: null };
+  var state = { kind: "problem", issue: null, duration: null, area: null, photo: null, paid: "" };
 
   if (TEST) document.getElementById("test-banner").style.display = "block";
 
@@ -223,10 +236,19 @@
     });
     areaGrid.appendChild(x);
   });
+  function markPaid() {
+    document.querySelectorAll("[data-paid]").forEach(function (y) { y.classList.toggle("sel", y.dataset.paid === state.paid); });
+  }
+  document.querySelectorAll("[data-paid]").forEach(function (b) {
+    b.addEventListener("click", function () { state.paid = b.dataset.paid; markPaid(); });
+  });
   function toStep3() {
     var showPhoto = state.kind === "problem" && state.issue === "sewerage";
     document.getElementById("photo-wrap").style.display = showPhoto ? "block" : "none";
     if (!showPhoto) state.photo = null;
+    var showPower = state.kind === "problem" && state.issue === "electricity";
+    document.getElementById("power-wrap").style.display = showPower ? "block" : "none";
+    if (!showPower) { state.paid = ""; document.getElementById("pmt").value = ""; markPaid(); }
     document.getElementById("err").textContent = "";
     show("s3");
   }
@@ -286,6 +308,7 @@
       v: 1, kind: state.kind, issue: state.issue, duration: state.duration,
       area: state.area, areaOther: state.area === "other" ? other : "",
       street: street, photo: state.photo, device: deviceId(),
+      billPaid: state.paid, pmt: document.getElementById("pmt").value.trim(),
       ref: new URLSearchParams(location.search).get("ref") || ""
     };
     var btn = this; btn.disabled = true; err.textContent = "";
@@ -312,7 +335,8 @@
   var shareText = "اپنی گلی کا پانی، گٹر یا بجلی کا مسئلہ لیاری اوپن میپ پر بتائیں۔ نام یا فون نمبر نہیں چاہیے: " + location.origin + location.pathname;
   document.getElementById("wa-share").href = "https://wa.me/?text=" + encodeURIComponent(shareText);
   document.getElementById("again").addEventListener("click", function () {
-    state = { kind: "problem", issue: null, duration: null, area: state.area, photo: null };
+    state = { kind: "problem", issue: null, duration: null, area: state.area, photo: null, paid: "" };
+    document.getElementById("pmt").value = ""; markPaid();
     document.getElementById("consent").checked = false;
     document.getElementById("photo-preview").hidden = true;
     show("s1");
