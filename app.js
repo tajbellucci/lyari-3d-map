@@ -77,6 +77,7 @@
     renderCounts();
     if (openTab) renderList(openTab);
     if (map) setMapLabels();
+    if (typeof showWhy === "function") showWhy();
   }
   $("lang").addEventListener("click", function () {
     lang = lang === "ur" ? "en" : "ur";
@@ -300,9 +301,14 @@
       new maplibregl.Marker({ element: el }).setLngLat(x.coords).addTo(map);
     });
   }
+  var failWhy = "";
+  function showWhy() {
+    if (params.get("debug") && failWhy) $("map-fail").textContent = t("mapFail") + " [" + failWhy + "]";
+  }
   function mapFailed(err) {
     $("map-fail").hidden = false;
-    if (params.get("debug") && err) $("map-fail").textContent += " [" + String(err.message || err) + "]";
+    if (err) failWhy = String(err.message || err);
+    showWhy();
   }
   try { startMap(); } catch (e) { mapFailed(e); map = null; }
   if (map) map.on("error", function (e) {
