@@ -77,6 +77,7 @@
     renderCounts();
     if (openTab) renderList(openTab);
     if (map) setMapLabels();
+    if (flat && summary) drawFlat();
     if (typeof showWhy === "function") showWhy();
   }
   $("lang").addEventListener("click", function () {
@@ -153,7 +154,7 @@
     if (row.hasAttribute("data-issue")) openIssue(+row.getAttribute("data-issue"));
     else {
       var a = AREAS.filter(function (x) { return x.id === row.getAttribute("data-area"); })[0];
-      if (a && a.point && map) map.flyTo({ center: a.point, zoom: 16, duration: 1200 });
+      if (a && a.point) mapFly(a.point);
     }
   });
 
@@ -239,6 +240,13 @@
     return { type: "FeatureCollection", features: feats };
   }
 
+  function popupHtml(id, issue, count) {
+    var a = AREAS.filter(function (x) { return x.id === id; })[0];
+    var c = ((summary && summary.areas) || {})[id] || {};
+    return "<b>" + esc(a ? areaName(a) : "") + "</b><br>" + esc(t(issue)) + ": <b>" + count + "</b>" +
+      (issue === "electricity" && c.electricityPaid ? "<br>" + esc(t("bill")) + c.electricityPaid : "") +
+      (c.fixed ? "<br>" + esc(t("fixed")) + ": " + c.fixed : "");
+  }
   function drawReports() {
     if (!map || !mapReady || !summary) return;
     var gj = reportsGeoJSON();
@@ -255,12 +263,7 @@
     }, paint: { "text-color": "#0f172a" } });
     map.on("click", "lom-reports-circles", function (e) {
       var p = e.features[0].properties;
-      var a = AREAS.filter(function (x) { return x.id === p.id; })[0];
-      var c = (summary.areas || {})[p.id] || {};
-      var html = "<b>" + esc(a ? areaName(a) : "") + "</b><br>" + esc(t(p.issue)) + ": <b>" + p.count + "</b>" +
-        (p.issue === "electricity" && c.electricityPaid ? "<br>" + esc(t("bill")) + c.electricityPaid : "") +
-        (c.fixed ? "<br>" + esc(t("fixed")) + ": " + c.fixed : "");
-      new maplibregl.Popup({ offset: 10 }).setLngLat(e.lngLat).setHTML(html).addTo(map);
+      new maplibregl.Popup({ offset: 10 }).setLngLat(e.lngLat).setHTML(popupHtml(p.id, p.issue, p.count)).addTo(map);
     });
     map.on("mouseenter", "lom-reports-circles", function () { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "lom-reports-circles", function () { map.getCanvas().style.cursor = ""; });
@@ -301,20 +304,105 @@
       new maplibregl.Marker({ element: el }).setLngLat(x.coords).addTo(map);
     });
   }
+  // ---------- flat map (for phones and in-app browsers without 3D support) ----------
+  var flat = null, flatLayer = null;
+  function startFlat() {
+    if (typeof L === "undefined") throw new Error("flat map library missing");
+    flat = L.map("map", { zoomControl: true }).setView([CENTER[1], CENTER[0]], 15);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: "&copy; OpenStreetMap"
+    }).addTo(flat);
+    LIST.forEach(function (x, i) {
+      var icon = L.divIcon({ className: "lom-divicon", html: '<span class="marker-issue">' + (i + 1) + "</span>", iconSize: [30, 30], iconAnchor: [15, 15] });
+      L.marker([x.coords[1], x.coords[0]], { icon: icon, title: x.title, keyboard: true })
+        .on("click", function () { openIssue(i); }).addTo(flat);
+    });
+    $("map").classList.add("flat");
+    drawFlat();
+  }
+  function drawFlat() {
+    if (!flat || !summary) return;
+    if (flatLayer) flatLayer.remove();
+    flatLayer = L.layerGroup();
+    reportsGeoJSON().features.forEach(function (f) {
+      var p = f.properties, c = f.geometry.coordinates;
+      L.circleMarker([c[1], c[0]], { radius: Math.min(26, 9 + Math.sqrt(p.count) * 2.5), color: "#0f172a", weight: 1.5, fillColor: p.color, fillOpacity: 0.85 })
+        .bindTooltip(String(p.count), { permanent: true, direction: "center", className: "lom-count" })
+        .bindPopup(popupHtml(p.id, p.issue, p.count)).addTo(flatLayer);
+    });
+    flatLayer.addTo(flat);
+  }
+  function mapFly(point) {
+    if (!point) return;
+    if (map) map.flyTo({ center: point, zoom: 16, duration: 1200 });
+    else if (flat) flat.flyTo([point[1], point[0]], 17);
+  }
+
+  // ---------- choosing and loading the map ----------
+  var ML_JS = ["https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js", "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"];
+  var ML_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
+  var LF_JS = ["https://unpkg.com/leaflet@1.9.4/dist/leaflet.js", "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"];
+  var LF_CSS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
   var failWhy = "";
   function showWhy() {
-    if (params.get("debug") && failWhy) $("map-fail").textContent = t("mapFail") + " [" + failWhy + "]";
+    if (params.get("debug") && failWhy) { $("map-fail").hidden = false; $("map-fail").textContent = t("mapFail") + " [" + failWhy + "]"; }
   }
   function mapFailed(err) {
     $("map-fail").hidden = false;
     if (err) failWhy = String(err.message || err);
     showWhy();
   }
-  try { startMap(); } catch (e) { mapFailed(e); map = null; }
-  if (map) map.on("error", function (e) {
-    if (params.get("debug")) console.log("map error", e && e.error);
-    if (e && e.error && /webgl/i.test(String(e.error.message || ""))) mapFailed(e.error);
-  });
+  function loadCss(href) {
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l);
+  }
+  function loadScript(urls, done) {
+    var i = 0;
+    (function next() {
+      if (i >= urls.length) { done(false); return; }
+      var s = document.createElement("script"), over = false;
+      var timer = setTimeout(function () { if (!over) { over = true; i++; next(); } }, CFG.SCRIPT_TIMEOUT_MS || 12000);
+      s.onload = function () { if (over) return; over = true; clearTimeout(timer); done(true); };
+      s.onerror = function () { if (over) return; over = true; clearTimeout(timer); i++; next(); };
+      s.src = urls[i];
+      document.head.appendChild(s);
+    })();
+  }
+  function webglOk() {
+    try {
+      var c = document.createElement("canvas");
+      return !!(c.getContext("webgl2") || c.getContext("webgl") || c.getContext("experimental-webgl"));
+    } catch (e) { return false; }
+  }
+  var switched = false;
+  function goFlat(why) {
+    if (switched) return;
+    switched = true;
+    if (why) failWhy = String(why.message || why);
+    if (map) { try { map.remove(); } catch (e) {} map = null; mapReady = false; }
+    $("map").innerHTML = "";
+    function ready(ok) {
+      if (!ok) { mapFailed(); return; }
+      try { startFlat(); showWhy(); } catch (e) { mapFailed(e); }
+    }
+    if (typeof L !== "undefined") { ready(true); return; }
+    loadCss(LF_CSS);
+    loadScript(LF_JS, ready);
+  }
+  function go3D() {
+    try { startMap(); } catch (e) { goFlat(e); return; }
+    map.on("error", function (e) {
+      if (params.get("debug")) console.log("map error", e && e.error);
+      if (e && e.error && /webgl|context/i.test(String(e.error.message || e.error.type || ""))) goFlat(e.error);
+    });
+    // If the 3D map has drawn nothing after a while, switch to the flat map.
+    setTimeout(function () { if (map && !mapReady) goFlat("3D map did not load in time"); }, CFG.MAP_TIMEOUT_MS || 25000);
+  }
+  if (params.get("flat") === "1") goFlat("flat map asked for");
+  else if (typeof maplibregl !== "undefined") go3D();
+  else if (webglOk()) {
+    loadCss(ML_CSS);
+    loadScript(ML_JS, function (ok) { if (ok) go3D(); else goFlat("3D map library did not load"); });
+  } else goFlat("no 3D support on this phone");
 
   // ---------- data ----------
   function sampleData() {
@@ -330,6 +418,7 @@
   function setSummary(d) {
     summary = d; renderCounts(); if (openTab) renderList(openTab);
     if (map && d && mapReady) drawReports();
+    if (flat && d) drawFlat();
   }
   window.LOM = { setSummary: setSummary, openIssue: openIssue };
 

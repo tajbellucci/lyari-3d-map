@@ -8,7 +8,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync(R+'apps-script/Code.gs','u
 function fakeFetch(u,o){ if(!String(u).startsWith(EXEC)) return Promise.reject(new Error('blocked '+u));
   const out = o&&o.method==='POST' ? ctx.doPost({postData:{contents:o.body}}) : ctx.doGet({parameter:Object.fromEntries(new URL(u).searchParams)});
   return Promise.resolve({json:()=>Promise.resolve(JSON.parse(out))}); }
-const cfg=u=>fs.readFileSync(R+'config.js','utf8').replace('REPORTS_URL: ""','REPORTS_URL: "'+u+'"');
+const cfg=u=>fs.readFileSync(R+'config.js','utf8').replace('REPORTS_URL: ""','REPORTS_URL: "'+u+'", SCRIPT_TIMEOUT_MS: 5');
 const inline=f=>'<script>'+fs.readFileSync(R+f,'utf8')+'</script>';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let ok=0,bad=0;const check=(name,cond)=>{cond?ok++:bad++;console.log((cond?'PASS ':'FAIL ')+name)};
@@ -37,14 +37,18 @@ function stubML(w,log){
   class Popup{setLngLat(){return this} setHTML(){return this} addTo(){return this}}
   w.maplibregl={Map,Marker,Popup,NavigationControl:class{}};
 }
-function mapPage(url,{qs='',noLib=false,lang}={}){
+function stubL(w,log){
+  const mk=()=>{const o={addTo(){return o},on(ev,f){if(ev==='click')o.click=f;return o},bindTooltip(){return o},bindPopup(){return o},remove(){},setView(){return o},flyTo(a,z){log.fly={center:a,zoom:z};return o}};return o;};
+  w.L={map(){log.flat=true;return mk()},tileLayer(){return mk()},divIcon(){return {}},marker(){log.lmarkers=(log.lmarkers||0)+1;const m=mk();(log.lm=log.lm||[]).push(m);return m},circleMarker(){log.circles=(log.circles||0)+1;return mk()},layerGroup(){return mk()}};
+}
+function mapPage(url,{qs='',noLib=false,lang,flatLib=false}={}){
   const log={};
   let html=fs.readFileSync(R+'index.html','utf8').replace('<script src="config.js"></script>','<script>'+cfg(url)+'</script>')
     .replace('<script src="mohallas.js"></script>',inline('mohallas.js')).replace(/<script src="issues-data.js[^"]*"><\/script>/,inline('issues-data.js'))
     .replace(/<script src="https:\/\/unpkg[^>]*><\/script>/,'').replace(/<script src="app.js[^"]*"><\/script>/,inline('app.js'));
   const errs=[];
-  const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://tajbellucci.github.io/lyari-3d-map/'+qs,beforeParse(w){w.fetch=fakeFetch;if(!noLib)stubML(w,log);if(lang)w.localStorage.setItem('lom-lang',lang);w.addEventListener('error',e=>errs.push(e.message));}});
-  dom.virtualConsole.on('jsdomError',e=>errs.push(String(e.message||e)));
+  const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://tajbellucci.github.io/lyari-3d-map/'+qs,beforeParse(w){w.HTMLCanvasElement.prototype.getContext=()=>null;w.fetch=fakeFetch;if(!noLib)stubML(w,log);if(flatLib)stubL(w,log);if(lang)w.localStorage.setItem('lom-lang',lang);w.addEventListener('error',e=>errs.push(e.message));}});
+  dom.virtualConsole.on('jsdomError',e=>{const m=String(e.message||e);if(!/getContext/.test(m))errs.push(m)});
   return {d:dom.window.document,w:dom.window,log,errs};
 }
 (async()=>{
@@ -91,8 +95,16 @@ function mapPage(url,{qs='',noLib=false,lang}={}){
   // 4. other modes
   p=mapPage('',{qs:'?demo=1'});await wait(30);
   check('demo mode shows its sample banner',!p.d.getElementById('demo-banner').hidden&&+p.d.getElementById('c-water').textContent>0);
-  p=mapPage('',{noLib:true});await wait(30);
-  check('without the map library the lists still work',!p.d.getElementById('map-fail').hidden&&p.errs.length===0);
+  p=mapPage(EXEC,{noLib:true,flatLib:true});await wait(40);
+  check('no 3D support: flat map opens instead',p.log.flat&&p.d.getElementById('map-fail').hidden&&p.errs.length===0);
+  check('flat map: 12 issue markers',p.log.lmarkers===12);
+  check('flat map: report dots for areas with a point',p.log.circles===2);
+  p.log.lm[0].click(); check('flat map: tapping a marker opens the issue',!p.d.getElementById('sheet').hidden);
+  p.d.querySelector('[data-close]').click();
+  p.d.querySelector('[data-tab="areas"]').click(); p.d.querySelector('[data-area="chakiwara"]').click();
+  check('flat map: tapping an area moves the map',p.log.fly&&p.log.fly.zoom===17);
+  p=mapPage('',{noLib:true});await wait(60);
+  check('no map library at all: message shows and lists still work',!p.d.getElementById('map-fail').hidden&&p.errs.length===0);
   p.d.querySelector('[data-tab="issues"]').click(); check('...issue list renders',p.d.querySelectorAll('#list [data-issue]').length===12);
   p=mapPage(EXEC,{qs:'?lang=en&ref=tiktok'});await wait(30);
   check('?lang=en opens in English',p.d.documentElement.lang==='en');

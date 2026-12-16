@@ -37,7 +37,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--electricity); o
 
 /* Map */
 main { position: fixed; inset: var(--top) 0 0 0; }
-#map { position: absolute; inset: 0; background: #dfe6ee; }
+#map { position: absolute; inset: 0; background: #dfe6ee; direction: ltr; }
+.lom-divicon { background: none; border: 0; }
+.lom-divicon .marker-issue { display: flex; align-items: center; justify-content: center; }
+.leaflet-tooltip.lom-count { background: transparent; border: 0; box-shadow: none; padding: 0; color: #0f172a; font-weight: 700; font-size: 12px; }
+.leaflet-tooltip.lom-count::before { display: none; }
 .map-fail { position: absolute; top: 16px; inset-inline: 16px; background: var(--card); border-radius: 12px; padding: 12px; margin: 0; }
 
 .marker-issue {
