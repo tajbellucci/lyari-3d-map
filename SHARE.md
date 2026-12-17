@@ -52,3 +52,95 @@ https://tajbellucci.github.io/lyari-3d-map/report/?ref=wa
 npm install jsdom
 node tests/e2e.js
 ```
+
+---
+
+# Water video bundle (17 Dec 2026)
+
+The water documentary goes out first, then the report link, in the same post. People watch the video, then get one clear thing to do.
+
+## Before you post (in this order)
+
+1. **Connect the Sheet.** The report page is still in test mode, so reports from the water video would be lost. Deploy the Sheet script, paste its `/exec` address into `REPORTS_URL` in `config.js`, and send one test report.
+2. **Fix the script lines that the sources don't support** (table below), then re-render the video.
+3. **Post the video as a video file**, not as a link to another site, so it plays in the chat or feed.
+
+## Script lines to fix (checked 17 Dec 2026)
+
+| Line | Now | What the source says | Suggested line |
+|---|---|---|---|
+| 1 | لیاری کے بالکل قریب | Lasbela Bridge is over the Lyari River, in Liaquatabad Town. The reports don't mention Lyari. | 8 مئی 2026۔ لیاری ندی پر، لسبیلہ پل کے نیچے۔ |
+| 2 | یہ لیاری کا پانی تھا۔ | No report says the stolen water was Lyari's share. | یہ کس کے حصے کا پانی تھا؟ اور یہ پہلی بار نہیں تھا۔ |
+| 4 | 16 نومبر 2018، واٹر بورڈ نے مانا، غیر قانونی کنکشن موجود تھے | Tribune, 15 Nov 2018: the Water Board's head told the commission it had "removed many illegal connections in Lyari". | 15 نومبر 2018۔ عدالتی کمیشن کو واٹر بورڈ نے بتایا، لیاری میں کئی غیر قانونی کنکشن ہٹائے گئے۔ |
+| 5 | رکن اسمبلی نے کہا، ایک مہینے سے بند، اور دوسری طرف موڑا گیا | Tribune, 26 Aug 2019: the lawmaker said Lyari's water was being diverted. The one-month shutdown is the reporter's account, not hers. | حکمران جماعت کی اپنی رکن اسمبلی نے کہا، لیاری کا پانی دوسری طرف موڑا جا رہا ہے۔ اخبار کے مطابق کئی علاقوں میں ایک مہینے سے پانی بند تھا۔ |
+| 6 | 10 مئی 2025، میئر نے خود لکھا | Dawn, 23 May 2025: the mayor wrote to the chief minister about illegal water extraction from the main lines. 10 May was the inspection; the letter's date isn't given. | مئی 2025۔ میئر کراچی نے وزیر اعلیٰ کو خود لکھا، مین لائنوں سے غیر قانونی طور پر پانی نکالا جا رہا ہے۔ |
+| 8 | افتتاح اسی مہینے | Daily Times, 15 Nov 2026: inauguration "during the current month", so November. Viewers in December would read "this month" as December. | افتتاح نومبر میں ہونا تھا۔ |
+| 9 | اور آج پھر ایک نیا وعدہ | Dawn, 12 Dec 2026: the ruling party's chairman told the mayor to put Lyari first for water. | 12 دسمبر 2026۔ پھر ایک نیا حکم: لیاری کو پانی میں ترجیح۔ |
+
+Lines 3 (2002), 7, 8 (Dawn) and 10 match their sources.
+
+## Why people should act (use these in posts and replies)
+
+- **Their own records show water going missing, but nobody records which streets are dry today.** A report puts your street on that record.
+- **The mayor said Lyari's new line is complete.** Reports show whether water actually reached each street. When water comes, tap "پانی واپس آ گیا" so the map stays true.
+- **It's safe.** No name, no phone number, no photo. A street shows on the map only after 3 reports.
+- **One minute, three taps.**
+
+## Links (water tags, so the Sheet shows which post worked)
+
+| Where | Link |
+|---|---|
+| WhatsApp groups | https://tajbellucci.github.io/lyari-3d-map/report/?ref=water-wa |
+| Facebook groups | https://tajbellucci.github.io/lyari-3d-map/report/?ref=water-fb |
+| TikTok bio | https://tajbellucci.github.io/lyari-3d-map/report/?ref=water-tt |
+| Your communities | https://tajbellucci.github.io/lyari-3d-map/report/?ref=water-comm |
+
+## WhatsApp group text (send right after the video)
+
+لیاری کا پانی کہاں جاتا ہے؟ یہ ویڈیو 24 سال کے سرکاری ریکارڈ دکھاتی ہے، انہی کے اپنے الفاظ میں۔
+
+اب ہماری باری ہے۔ آپ کی گلی میں پانی آتا ہے یا نہیں؟ ایک منٹ میں بتائیں، نام یا فون نمبر نہیں چاہیے:
+https://tajbellucci.github.io/lyari-3d-map/report/?ref=water-wa
+
+میئر کے مطابق لیاری کی نئی لائن مکمل ہو چکی ہے۔ آپ کی رپورٹ بتائے گی کہ پانی واقعی پہنچا یا نہیں۔
+
+یہ پیغام اپنے محلے کے گروپ میں آگے بھیجیں۔
+
+## Facebook group post (with the video)
+
+لیاری کا پانی: الزام نہیں، ان کے اپنے الفاظ
+
+2002 میں واٹر بورڈ اور ٹاؤن انتظامیہ کے اپنے اعداد میں روزانہ 5 ملین گیلن کا فرق تھا۔ دسمبر 2026 میں پھر لیاری کو ترجیح دینے کی بات ہو رہی ہے۔
+
+ان 24 سالوں میں کس گلی میں پانی آیا اور کس میں نہیں، اس کا کوئی عوامی ریکارڈ نہیں۔ لیاری اوپن میپ یہ ریکارڈ آپ کی مدد سے بنا رہا ہے۔
+
+تین ٹیپ: علاقہ، مسئلہ، کب سے۔ نام اور فون نمبر نہیں پوچھا جاتا:
+https://tajbellucci.github.io/lyari-3d-map/report/?ref=water-fb
+
+جب پانی واپس آئے تو "پانی واپس آ گیا" بھی دبائیں، تاکہ نقشہ سچ بتائے۔
+
+ذرائع پہلے کمنٹ میں ہیں۔
+
+## First comment on Facebook (sources)
+
+ذرائع:
+- 8 جون 2002، ڈان: https://www.dawn.com/news/41659
+- 15 نومبر 2018، ایکسپریس ٹریبیون: https://tribune.com.pk/story/1847417/entertainment
+- 26 اگست 2019، ایکسپریس ٹریبیون: https://tribune.com.pk/story/2042179/entertainment
+- 23 مئی 2025، ڈان: https://www.dawn.com/news/1912705
+- 8 مئی 2026، بول نیوز: https://www.bolnews.com/pakistan/major-water-theft-network-busted-in-lasbela-area-of-karachi/
+- 1 مئی 2026، ڈان: https://www.dawn.com/news/1996538
+- 15 نومبر 2026، ڈیلی ٹائمز: https://dailytimes.com.pk/?p=1581539
+- 12 دسمبر 2026، ڈان: https://www.dawn.com/news/2050709/bilawal-asks-mayor-wahab-to-prioritise-supply-to-karachis-water-scarce-neighbourhoods
+- 14 دسمبر 2026، ایکسپریس ٹریبیون اداریہ: https://tribune.com.pk/story/2645413/unending-water-crisis
+
+## For your communities outside Lyari
+
+اگر آپ لیاری میں نہیں رہتے، تو یہ ویڈیو اور لنک لیاری کے کسی ایک دوست یا گروپ کو بھیج دیں۔ وہ ایک منٹ میں اپنی گلی کا حال بتا سکتے ہیں، نام کے بغیر:
+https://tajbellucci.github.io/lyari-3d-map/report/?ref=water-comm
+
+## TikTok
+
+Caption: لیاری کا پانی کہاں جاتا ہے؟ ان کے اپنے الفاظ، 24 سال کا ریکارڈ۔ اپنی گلی کا حال بتائیں، لنک بائیو میں۔ نام نہیں پوچھا جاتا۔
+Bio link: the TikTok link above.
+Pinned comment: ذرائع ویڈیو کے آخر میں ہیں۔ رپورٹ کا لنک بائیو میں: علاقہ، مسئلہ، کب سے۔ نام نہیں۔
