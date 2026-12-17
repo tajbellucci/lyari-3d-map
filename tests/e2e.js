@@ -5,7 +5,9 @@ let rows=[['h']];const cache={};
 const sh={getLastRow:()=>rows.length,appendRow:r=>rows.push(r),setFrozenRows(){},getRange:(r,c,n,m)=>({getValues:()=>rows.slice(r-1,r-1+n).map(x=>x.slice(c-1,c-1+m))})};
 const ctx={SpreadsheetApp:{getActiveSpreadsheet:()=>({getSheetByName:()=>sh})},ContentService:{createTextOutput:t=>({setMimeType:()=>t}),MimeType:{JSON:1}},CacheService:{getScriptCache:()=>({get:k=>cache[k],put:(k,v)=>cache[k]=v})},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},Utilities:{formatDate:d=>d.toISOString().slice(0,10)},DriveApp:{},JSON,Date,Math,String,parseInt,Object};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync(R+'apps-script/Code.gs','utf8'),ctx);
-function fakeFetch(u,o){ if(!String(u).startsWith(EXEC)) return Promise.reject(new Error('blocked '+u));
+const SNAP={ok:true,days:365,totals:{water:7,sewerage:2,electricity:4,fixed:1},areas:[],streets:[]};
+function fakeFetch(u,o){ if(String(u)==='data.json') return Promise.resolve({json:()=>Promise.resolve(SNAP)});
+  if(!String(u).startsWith(EXEC)) return Promise.reject(new Error('blocked '+u));
   const out = o&&o.method==='POST' ? ctx.doPost({postData:{contents:o.body}}) : ctx.doGet({parameter:Object.fromEntries(new URL(u).searchParams)});
   return Promise.resolve({json:()=>Promise.resolve(JSON.parse(out))}); }
 const cfg=u=>fs.readFileSync(R+'config.js','utf8').replace('REPORTS_URL: ""','REPORTS_URL: "'+u+'", SCRIPT_TIMEOUT_MS: 5');
@@ -41,9 +43,10 @@ function stubL(w,log){
   const mk=()=>{const o={addTo(){return o},on(ev,f){if(ev==='click')o.click=f;return o},bindTooltip(){return o},bindPopup(){return o},remove(){},setView(){return o},flyTo(a,z){log.fly={center:a,zoom:z};return o}};return o;};
   w.L={map(){log.flat=true;return mk()},tileLayer(){return mk()},divIcon(){return {}},marker(){log.lmarkers=(log.lmarkers||0)+1;const m=mk();(log.lm=log.lm||[]).push(m);return m},circleMarker(){log.circles=(log.circles||0)+1;return mk()},layerGroup(){return mk()}};
 }
-function mapPage(url,{qs='',noLib=false,lang,flatLib=false}={}){
+function mapPage(url,{qs='',noLib=false,lang,flatLib=false,snap=false}={}){
   const log={};
-  let html=fs.readFileSync(R+'index.html','utf8').replace('<script src="config.js"></script>','<script>'+cfg(url)+'</script>')
+  let c=cfg(url); if(snap) c=c.replace('SNAPSHOT_DATE: ""','SNAPSHOT_DATE: "2027-01-20"').replace('SNAPSHOT_DATA: ""','SNAPSHOT_DATA: "data.json"');
+  let html=fs.readFileSync(R+'index.html','utf8').replace('<script src="config.js"></script>','<script>'+c+'</script>')
     .replace('<script src="mohallas.js"></script>',inline('mohallas.js')).replace(/<script src="issues-data.js[^"]*"><\/script>/,inline('issues-data.js'))
     .replace(/<script src="https:\/\/unpkg[^>]*><\/script>/,'').replace(/<script src="app.js[^"]*"><\/script>/,inline('app.js'));
   const errs=[];
@@ -111,5 +114,9 @@ function mapPage(url,{qs='',noLib=false,lang,flatLib=false}={}){
   check('?ref=tiktok passes to the report link',p.d.getElementById('report-link').getAttribute('href')==='report/?ref=tiktok');
   p=mapPage('https://script.google.com/macros/s/DOWN/exec');await wait(30);
   check('Sheet unreachable: shows try-later note',p.d.getElementById('counts-note').textContent.includes('دوبارہ'));
+  p=mapPage('',{snap:true});await wait(30);
+  check('frozen copy: banner shows the date',!p.d.getElementById('demo-banner').hidden&&p.d.getElementById('demo-banner').textContent.includes('2027-01-20'));
+  check('frozen copy: totals come from the saved file',p.d.getElementById('c-water').textContent==='7'&&p.errs.length===0);
+  check('frozen copy: report button goes to the live report page',p.d.getElementById('report-link').getAttribute('href')==='https://tajbellucci.github.io/lyari-3d-map/report/?ref=snapshot');
   console.log('\n'+ok+' passed, '+bad+' failed');
 })();

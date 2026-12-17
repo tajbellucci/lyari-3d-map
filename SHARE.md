@@ -79,6 +79,37 @@ The water documentary goes out first, then the report link, in the same post. Pe
 
 Lines 3 (2002), 7, 8 (Dawn) and 10 match their sources.
 
+### Two more fixes from the 17 Dec audit
+
+- **Keep it non-partisan.** You want the campaign not to look aimed at one party. "حکمران جماعت کی اپنی رکن اسمبلی" (line 5) and a ruling party chairman's order (line 9) both point at one party. Suggested: "اسی علاقے کی اپنی رکن اسمبلی نے کہا" in line 5, and "12 دسمبر 2026۔ پھر ایک نیا حکم: لیاری کو پانی میں ترجیح۔" in line 9 with no one named.
+- **Say that AI helped make it.** The voice is an ElevenLabs AI voice and the pictures are drawn sketches. Add one line to the disclaimer card: "آواز اور خاکے AI کی مدد سے بنائے گئے ہیں۔" Viewers trust it more when nothing is hidden, and it shows responsible AI use for your applications.
+
+## Give people something back every week
+
+People keep reporting when they see their reports used. Each Friday, post one short result in the same groups (fill the brackets from the Sheet; no figure before it exists):
+
+اس ہفتے لیاری اوپن میپ پر [تعداد] رپورٹیں آئیں۔ سب سے زیادہ پانی کا مسئلہ [علاقہ] میں۔ [تعداد] جگہ لوگوں نے بتایا کہ پانی واپس آ گیا۔ اپنی گلی کا حال یہاں بتائیں: https://tajbellucci.github.io/lyari-3d-map/report/?ref=weekly
+
+You can paste the week's Sheet rows into Claude to draft this line, then check every number yourself before posting.
+
+## Timeline (to have real results for AISS by 25 Jan 2027)
+
+| By | Step |
+|---|---|
+| 21 Dec | Connect the Sheet and send one test report |
+| 23 Dec | Post the corrected water video with the report link |
+| 26 Dec, 2 Jan, 9 Jan, 16 Jan | Weekly result post in the same groups |
+| About 1 Jan | Re-share the electricity video with the same link |
+| 20 Jan | Freeze a copy of the map for the application (below) |
+
+## Freeze a copy for applications
+
+AISS rejects an application if a linked page changes after it is submitted, and the live map changes with every report. So link a frozen copy instead:
+
+1. Open the Sheet's address with `?action=summary&days=365` added, and save what it shows as `summary.json`.
+2. Run `sh tools/freeze.sh 2027-01-20 summary.json`, commit the new `pilot-2027-01-20` folder and push.
+3. Link https://tajbellucci.github.io/lyari-3d-map/pilot-2027-01-20/ in the application. Never edit that folder again. The live map keeps working as before.
+
 ## Why people should act (use these in posts and replies)
 
 - **Their own records show water going missing, but nobody records which streets are dry today.** A report puts your street on that record.

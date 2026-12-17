@@ -424,6 +424,20 @@
 
   applyLang();
   if (DEMO) { $("demo-banner").hidden = false; setSummary(sampleData()); return; }
+  if (CFG.SNAPSHOT_DATA) {
+    // A frozen copy: totals come from a saved file and never change.
+    var banner = $("demo-banner");
+    banner.removeAttribute("data-t");
+    banner.textContent = (lang === "en" ? "Frozen copy of the map, " : "نقشے کی محفوظ کاپی، ") + (CFG.SNAPSHOT_DATE || "");
+    banner.hidden = false;
+    var rl = $("report-link");
+    if (rl && CFG.LIVE_URL) rl.href = CFG.LIVE_URL + "report/?ref=snapshot";
+    fetch(CFG.SNAPSHOT_DATA)
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (!d || !d.ok) throw new Error("bad data"); setSummary(d); })
+      .catch(function () { summary = false; renderCounts(); });
+    return;
+  }
   var url = (CFG.REPORTS_URL || "").trim();
   if (!url) return;
   fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "action=summary&days=" + (CFG.DEFAULT_DAYS || 30))
