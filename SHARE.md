@@ -235,3 +235,49 @@ For TikTok, put `https://tajbellucci.github.io/lyari-3d-map/report/?ref=elec-tt`
 ```
 آپ کا مسئلہ گنتی میں شامل کریں، آدھا منٹ لگے گا: https://tajbellucci.github.io/lyari-3d-map/report/?ref=elec-comm
 ```
+
+## Water video as a file, with the electricity video as proof (19 Dec 2026)
+
+Wording note: say "on record" (date and time saved, a count anyone can check), not "legal". The reports sit in a private Sheet; that is not a legal complaint. Fill or delete the bracket before posting.
+
+### Facebook post (upload the water video as the file)
+```
+لیاری میں 24 گھنٹے پانی کا مسئلہ نہیں، 24 سال کا مسئلہ ہے۔
+
+پچھلی ویڈیو بجلی پر تھی۔ اسے 1 لاکھ 40 ہزار لوگوں نے دیکھا [اور ___ بار شیئر کیا]:
+https://www.facebook.com/share/v/1ATtqUbo13/
+
+اب پانی کی باری ہے۔ لیکن صرف دیکھنا کافی نہیں۔
+کمنٹ کچھ دن میں نیچے چلے جاتے ہیں۔ رپورٹ ریکارڈ پر رہتی ہے، تاریخ اور وقت کے ساتھ۔
+
+آپ کی گلی میں کب سے پانی نہیں آیا؟ آدھے منٹ میں بتائیں:
+https://tajbellucci.github.io/lyari-3d-map/report/?ref=water-fb
+
+صرف 3 ٹیپ۔ نام نہیں۔ فون نمبر نہیں۔
+ایک شکایت نظر انداز ہو سکتی ہے، ہزار شکایتیں نہیں۔
+
+ہر جمعہ محلہ وار گنتی، پہلی جمعہ 26 دسمبر کو۔
+```
+
+### First comment (pin it)
+```
+پانی، گٹر یا بجلی، اپنی گلی کا حال یہاں ریکارڈ کرائیں:
+https://tajbellucci.github.io/lyari-3d-map/report/?ref=water-comm
+بجلی والی ویڈیو یہاں ہے: https://www.facebook.com/share/v/1ATtqUbo13/
+```
+
+### WhatsApp (send the video file first, then this text)
+```
+یہ لیاری کے پانی پر نئی ویڈیو ہے۔
+بجلی والی پچھلی ویڈیو 1 لاکھ 40 ہزار لوگ دیکھ چکے ہیں: https://www.facebook.com/share/v/1ATtqUbo13/
+
+ویڈیو دیکھنے کے بعد اپنی گلی کا حال ریکارڈ کرائیں، آدھا منٹ لگے گا، نام نہیں چاہیے:
+https://tajbellucci.github.io/lyari-3d-map/report/?ref=water-wa
+
+یہ میسج اپنے محلے کے گروپ میں آگے بھیجیں۔
+```
+
+### TikTok caption (link with ?ref=water-tt in bio)
+```
+24 گھنٹے نہیں، 24 سال۔ آپ کی گلی میں کب سے پانی نہیں آیا؟ بایو میں لنک، 3 ٹیپ، نام نہیں۔ #لیاری #Lyari #Karachi #پانی
+```
