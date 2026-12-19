@@ -31,7 +31,9 @@ async function funnelChecks(){
   const d=report('funnel-dev');
   check('report page: no bill question',!d.querySelector('[data-paid]')&&!d.body.textContent.includes('بل ادا'));
   check('report page: no link to the map',![...d.querySelectorAll('a')].some(a=>a.getAttribute('href')==='../'));
-  check('report page: video views shown before the first tap',!d.getElementById('proof').hidden&&d.getElementById('proof').textContent.includes('1 لاکھ 40 ہزار'));
+  const pr=d.getElementById('proof');
+  check('report page: video preview with views sits under the report buttons',!pr.hidden&&pr.textContent.includes('1 لاکھ 40 ہزار')&&pr.parentElement.id==='s1'&&pr.previousElementSibling.className==='fixed-link');
+  check('report page: preview uses Facebook embed of the reel',(pr.querySelector('iframe')||{}).src&&pr.querySelector('iframe').src.startsWith('https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1650933479843048'));
   check('thank-you: electricity video link listed',[...d.querySelectorAll('#video-list a')].some(a=>a.href.includes('facebook.com/share/v/1ATtqUbo13')));
   check('thank-you: empty water video link is hidden',d.querySelectorAll('#video-list a').length===1);
   const wa=decodeURIComponent(d.getElementById('wa-share').getAttribute('href'));

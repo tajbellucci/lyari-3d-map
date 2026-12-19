@@ -61,8 +61,11 @@
          border-radius:14px; padding:12px 14px; margin-top:10px; text-align:right; }
   .vid b { display:block; font-size:18px; }
   .vid span { color:var(--muted); font-size:15px; }
-  .proof { background:var(--card); border-radius:12px; padding:10px 12px; margin-bottom:14px; font-size:16px; }
-  .proof a { color:var(--water); }
+  .proof { background:var(--card); border-radius:14px; padding:12px; margin-top:22px; font-size:16px; text-align:center; }
+  .proof h3 { font-size:18px; margin:0 0 6px; }
+  .proof .views { color:var(--power); font-weight:700; margin-bottom:8px; }
+  .proof iframe { display:block; margin:0 auto; width:267px; max-width:100%; height:476px; border:0; border-radius:10px; background:#000; }
+  .proof a { color:var(--water); display:inline-block; margin-top:8px; }
   h3.next { font-size:19px; margin:18px 0 0; }
   .err { color:var(--warn); font-size:16px; margin-top:8px; min-height:1em; }
   .grid.three { grid-template-columns: repeat(3, 1fr); }
@@ -83,7 +86,6 @@
 
 <!-- Step 1: what is the problem -->
 <section class="step on" id="s1">
-  <div class="proof" id="proof" hidden></div>
   <h2>کیا مسئلہ ہے؟</h2>
   <div class="grid">
     <button class="big" data-issue="water"><span class="dot" style="background:var(--water)"></span><span>پانی نہیں آ رہا<small>No water</small></span></button>
@@ -91,6 +93,7 @@
     <button class="big" data-issue="electricity"><span class="dot" style="background:var(--power)"></span><span>بجلی نہیں ہے<small>No electricity</small></span></button>
   </div>
   <div class="fixed-link"><button id="fixed-btn" type="button">مسئلہ حل ہو گیا؟ یہاں بتائیں</button></div>
+  <div class="proof" id="proof" hidden></div>
 </section>
 
 <!-- Step 1b: what got fixed -->
@@ -160,7 +163,7 @@
 
 <footer>Lyari Open Map · no names, no phone numbers</footer>
 
-<script src="../config.js?v=3"></script>
+<script src="../config.js?v=4"></script>
 <script src="../mohallas.js"></script>
 <script>
 (function () {
@@ -333,15 +336,21 @@
   var VIDEOS = (CFG.VIDEOS || []).filter(function (v) { return v && /^https:\/\//.test(v.url || ""); });
   var refNow = new URLSearchParams(location.search).get("ref") || "";
   var mainVid = VIDEOS.filter(function (v) { return refNow.indexOf(v.id) === 0; })[0] || VIDEOS[0];
-  if (mainVid && mainVid.views) {
+  // Preview of the campaign video, under the report buttons.
+  var prevVid = VIDEOS.filter(function (v) { return v.embed; })[0];
+  if (prevVid && /^https:\/\/www\.facebook\.com\/plugins\/video\.php\?/.test(prevVid.embed)) {
     var pr = document.getElementById("proof");
-    pr.innerHTML = "";
-    var t = document.createTextNode((mainVid.views) + "۔ اب آپ اپنی گلی کا حال بتائیں۔ ");
-    pr.appendChild(t);
-    var a0 = document.createElement("a"); a0.href = mainVid.url; a0.target = "_blank"; a0.rel = "noopener";
-    a0.textContent = "ویڈیو دیکھیں"; pr.appendChild(a0);
+    pr.appendChild(el("h3", prevVid.previewTitle || "یہ ویڈیو دیکھی؟"));
+    if (prevVid.views) pr.appendChild(el("div", prevVid.views, "views"));
+    var fr = document.createElement("iframe");
+    fr.src = prevVid.embed; fr.loading = "lazy"; fr.title = prevVid.title || "video";
+    fr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; web-share"); fr.setAttribute("allowfullscreen", "true");
+    pr.appendChild(fr);
+    var a0 = document.createElement("a"); a0.href = prevVid.url; a0.target = "_blank"; a0.rel = "noopener";
+    a0.textContent = "فیس بک پر دیکھیں اور شیئر کریں"; pr.appendChild(a0);
     pr.hidden = false;
   }
+  function el(tag, text, cls) { var e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
   var vl = document.getElementById("video-list");
   VIDEOS.forEach(function (v) {
     var a = document.createElement("a"); a.className = "vid"; a.href = v.url; a.target = "_blank"; a.rel = "noopener";

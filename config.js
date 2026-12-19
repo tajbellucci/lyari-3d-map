@@ -17,7 +17,10 @@ window.LYARI_OPEN_MAP = {
   VIDEOS: [
     { id: "electricity", title: "بجلی کی ویڈیو دیکھیں اور شیئر کریں",
       url: "https://www.facebook.com/share/v/1ATtqUbo13/",
-      views: "یہ ویڈیو تقریباً 1 لاکھ 40 ہزار بار دیکھی جا چکی ہے" },
+      // Facebook's own embed address for this reel (from its Embed button).
+      embed: "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1650933479843048%2F&show_text=0&width=267",
+      previewTitle: "بجلی والی ویڈیو دیکھی؟",
+      views: "تقریباً 1 لاکھ 40 ہزار بار دیکھی جا چکی ہے" },
     { id: "water", title: "پانی کی ویڈیو دیکھیں اور شیئر کریں", url: "", views: "" }
   ],
   SNAPSHOT_DATE: "",
