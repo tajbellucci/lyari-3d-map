@@ -24,9 +24,18 @@ async function sendReport(dev,issue,areaIdx,street){
   const d=report(dev);
   d.querySelector('[data-issue="'+issue+'"]').click(); d.querySelectorAll('#dur-grid button')[1].click();
   d.querySelectorAll('#area-grid button')[areaIdx].click(); d.getElementById('street').value=street||'';
-  if(issue==='electricity'){ d.querySelector('[data-paid="yes"]').click(); }
   d.getElementById('consent').checked=true; d.getElementById('send').click(); await wait(30);
   return d.getElementById('s4').classList.contains('on');
+}
+async function funnelChecks(){
+  const d=report('funnel-dev');
+  check('report page: no bill question',!d.querySelector('[data-paid]')&&!d.body.textContent.includes('بل ادا'));
+  check('report page: no link to the map',![...d.querySelectorAll('a')].some(a=>a.getAttribute('href')==='../'));
+  check('report page: video views shown before the first tap',!d.getElementById('proof').hidden&&d.getElementById('proof').textContent.includes('1 لاکھ 40 ہزار'));
+  check('thank-you: electricity video link listed',[...d.querySelectorAll('#video-list a')].some(a=>a.href.includes('facebook.com/share/v/1ATtqUbo13')));
+  check('thank-you: empty water video link is hidden',d.querySelectorAll('#video-list a').length===1);
+  const wa=decodeURIComponent(d.getElementById('wa-share').getAttribute('href'));
+  check('WhatsApp share carries the video and a tagged report link',wa.includes('facebook.com/share/v/1ATtqUbo13')&&wa.includes('report/?ref=wa-share'));
 }
 // ---- map page with a stub map library ----
 function stubML(w,log){
@@ -64,6 +73,7 @@ function mapPage(url,{qs='',noLib=false,lang,flatLib=false,snap=false}={}){
   check('Urdu by default, right to left',p.d.documentElement.dir==='rtl');
   // 2. residents send reports through the real report page
   const sent=[];
+  await funnelChecks();
   for(let i=0;i<3;i++) sent.push(await sendReport('w'+i,'water',10,'masjid wali gali'));   // Chakiwara, landmark
   for(let i=0;i<2;i++) sent.push(await sendReport('e'+i,'electricity',4,''));              // Baghdadi, no street
   sent.push(await sendReport('s0','sewerage',0,''));                                        // Agra Taj (no dot yet)
@@ -80,7 +90,7 @@ function mapPage(url,{qs='',noLib=false,lang,flatLib=false,snap=false}={}){
   d.querySelector('[data-tab="areas"]').click();
   const areaText=d.getElementById('list').textContent;
   check('area list shows the landmark street at 3 reports',areaText.includes('masjid wali gali'));
-  check('area list shows bill paid',areaText.includes('بل ادا تھا: 2'));
+  check('no bill question, so no bill line in the area list',!areaText.includes('بل ادا'));
   check('area without a dot still listed and counted',/آگرہ تاج[\s\S]*گٹر 1/.test(areaText));
   d.querySelector('[data-area="chakiwara"]').click();
   check('tapping an area moves the map',p.log.fly&&p.log.fly.zoom===16);
