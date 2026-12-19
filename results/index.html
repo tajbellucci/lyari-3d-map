@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>محلہ وار گنتی | لیاری اوپن میپ</title>
+<meta name="robots" content="noindex" />
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#f8fafc; --muted:#94a3b8;
+          --water:#38bdf8; --sewer:#d97706; --power:#facc15; --ok:#22c55e; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--text); overflow-x:hidden; }
+  body { font-family:"Noto Naskh Arabic","Jameel Noori Nastaleeq","Segoe UI",Tahoma,sans-serif;
+         font-size:18px; line-height:1.7; padding:18px 16px 30px; max-width:520px; margin:0 auto; }
+  h1 { font-size:24px; margin:0; text-align:center; }
+  .sub { color:var(--muted); text-align:center; font-size:15px; margin:2px 0 14px; }
+  .total { background:var(--card); border-radius:16px; padding:14px; text-align:center; }
+  .total b { display:block; font-size:44px; line-height:1.2; }
+  .three { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0 16px; }
+  .three div { background:var(--card); border-radius:12px; padding:10px 6px; text-align:center; font-size:15px; }
+  .three b { display:block; font-size:24px; }
+  h2 { font-size:19px; margin:10px 0 8px; }
+  .row { display:flex; justify-content:space-between; align-items:center; background:var(--card);
+         border-radius:12px; padding:10px 12px; margin-bottom:6px; }
+  .row .n { font-size:22px; font-weight:700; }
+  .row small { display:block; color:var(--muted); font-size:13px; }
+  .row.top { border:2px solid var(--power); }
+  .fixed { color:var(--ok); text-align:center; margin-top:12px; }
+  .cta { display:block; text-align:center; background:var(--text); color:var(--bg); font-weight:700;
+         border-radius:14px; padding:12px; margin-top:16px; text-decoration:none; }
+  .note { color:var(--muted); font-size:14px; text-align:center; margin-top:10px; }
+  .err { text-align:center; color:var(--muted); margin-top:30px; }
+</style>
+</head>
+<body>
+<h1>لیاری کی گلیوں کا حال</h1>
+<div class="sub" id="range">گنتی لوڈ ہو رہی ہے...</div>
+<div id="out"></div>
+<a class="cta" href="../report/?ref=results">اپنی گلی کا حال بتائیں</a>
+<p class="note">ہر رپورٹ بغیر نام کے، تاریخ اور وقت کے ساتھ محفوظ ہے۔ ایک فون سے ایک مسئلے کی دن میں ایک رپورٹ گنی جاتی ہے۔</p>
+<script src="../config.js?v=3"></script>
+<script src="../mohallas.js"></script>
+<script>
+(function () {
+  var CFG = window.LYARI_OPEN_MAP || {};
+  var NAMES = {};
+  (window.LYARI_MOHALLAS || []).forEach(function (a) { NAMES[a.id] = a; });
+  var days = Math.max(1, Math.min(90, parseInt(new URLSearchParams(location.search).get("days") || "7", 10) || 7));
+  var url = (CFG.REPORTS_URL || "").trim();
+  var out = document.getElementById("out"), range = document.getElementById("range");
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function fmt(d) { return d.toLocaleDateString("ur-PK", { day: "numeric", month: "long" }); }
+  if (!url) { range.textContent = "رپورٹ شیٹ ابھی جڑی نہیں۔"; return; }
+  fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "action=summary&days=" + days)
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.ok) throw new Error("bad");
+      var end = new Date(), start = new Date(Date.now() - (days - 1) * 86400000);
+      range.textContent = "پچھلے " + days + " دن: " + fmt(start) + " سے " + fmt(end) + " تک";
+      var t = d.totals || {};
+      var problems = (t.water || 0) + (t.sewerage || 0) + (t.electricity || 0);
+      var tot = el("div", "total"); tot.appendChild(el("b", null, String(problems))); tot.appendChild(el("span", null, "رپورٹیں"));
+      out.appendChild(tot);
+      var three = el("div", "three");
+      [["water", "پانی نہیں"], ["sewerage", "گٹر"], ["electricity", "بجلی نہیں"]].forEach(function (k) {
+        var c = el("div"); c.appendChild(el("b", null, String(t[k[0]] || 0))); c.appendChild(el("span", null, k[1])); three.appendChild(c);
+      });
+      out.appendChild(three);
+      var rows = Object.keys(d.areas || {}).map(function (id) {
+        var a = d.areas[id]; return { id: id, n: (a.water || 0) + (a.sewerage || 0) + (a.electricity || 0), a: a };
+      }).filter(function (r) { return r.n > 0; }).sort(function (x, y) { return y.n - x.n; });
+      if (rows.length) {
+        out.appendChild(el("h2", null, "محلہ وار"));
+        rows.forEach(function (r, i) {
+          var m = NAMES[r.id] || { ur: r.id, en: "" };
+          var row = el("div", "row" + (i === 0 ? " top" : ""));
+          var name = el("div", null, m.ur); name.appendChild(el("small", null,
+            "پانی " + (r.a.water || 0) + " · گٹر " + (r.a.sewerage || 0) + " · بجلی " + (r.a.electricity || 0)));
+          row.appendChild(name); row.appendChild(el("div", "n", String(r.n))); out.appendChild(row);
+        });
+      }
+      if (t.fixed) out.appendChild(el("div", "fixed", t.fixed + " جگہوں سے خبر آئی کہ مسئلہ حل ہو گیا۔"));
+    })
+    .catch(function () { range.textContent = "گنتی ابھی نہیں مل سکی۔ تھوڑی دیر بعد دوبارہ کھولیں۔"; });
+})();
+</script>
+</body>
+</html>

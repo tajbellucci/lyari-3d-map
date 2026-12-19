@@ -1,0 +1,12 @@
+const {JSDOM}=require('jsdom');const fs=require('fs');const R=require('path').join(__dirname,'..')+'/';
+const inline=f=>'<script>'+fs.readFileSync(R+f,'utf8')+'</script>';
+let html=fs.readFileSync(R+'results/index.html','utf8').replace(/<script src="\.\.\/config\.js[^"]*"><\/script>/,inline('config.js')).replace('<script src="../mohallas.js"></script>',inline('mohallas.js'));
+const data={ok:true,days:7,totals:{water:5,sewerage:1,electricity:3,fixed:2},areas:{chakiwara:{water:4,sewerage:0,electricity:1,fixed:1},daryaabad:{water:1,sewerage:1,electricity:2,fixed:1},nawabad:{water:0,sewerage:0,electricity:0,fixed:0}},streets:[]};
+let asked='';
+const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://tajbellucci.github.io/lyari-3d-map/results/',beforeParse(w){w.fetch=u=>{asked=u;return Promise.resolve({json:()=>Promise.resolve(data)})};}});
+setTimeout(()=>{const d=dom.window.document;const tx=d.body.textContent;
+const c=(n,v)=>console.log((v?'PASS ':'FAIL ')+n);
+c('asks 7 days',asked.includes('days=7'));c('total 9',d.querySelector('.total b').textContent==='9');
+const rows=[...d.querySelectorAll('.row')];c('2 mohallas with reports, zero hidden',rows.length===2);
+c('top mohalla first (Chakiwara 5)',rows[0].textContent.includes('چاکیواڑہ')&&rows[0].querySelector('.n').textContent==='5');
+c('fixed line',tx.includes('2 جگہوں'));c('no street or device data',!tx.includes('device'));},100);

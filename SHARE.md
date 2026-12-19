@@ -281,3 +281,24 @@ https://tajbellucci.github.io/lyari-3d-map/report/?ref=water-wa
 ```
 24 گھنٹے نہیں، 24 سال۔ آپ کی گلی میں کب سے پانی نہیں آیا؟ بایو میں لنک، 3 ٹیپ، نام نہیں۔ #لیاری #Lyari #Karachi #پانی
 ```
+
+## One-week test, 19 to 30 Dec 2026 (Taj said yes, 19 Dec)
+
+Goal: find out cheaply whether people will report. About 2 hours of your time in total.
+
+| When | What | Time |
+|---|---|---|
+| By Tue 23 Dec | Post the water video as a file on Facebook with the water caption; pin the first comment | 20 min |
+| Same day | Send the file and the WhatsApp text to 5 to 10 groups | 20 min |
+| 23 to 26 Dec | Reply to comments with the comment reply text | 10 min a day |
+| Fri 26 Dec | Open the counts page, screenshot it, post it with the weekly result text (skip if under 10 reports) | 15 min |
+| Tue 30 Dec | Stop check: open the counts page with `?days=12` | 5 min |
+
+Counts page (not linked anywhere public): https://tajbellucci.github.io/lyari-3d-map/results/
+Change the window with `?days=` (default 7).
+
+Stop rule:
+- Under 30 reports by 30 Dec: stop promoting, keep the link in your bio, put the time into IELTS (10 Jan).
+- 30 or more: keep going to 20 Jan, then freeze a copy for AISS (`sh tools/freeze.sh`).
+
+What to watch in the Sheet: the `ref` column shows which post each report came from (water-fb, water-wa, wa-share and so on). Type "no" in the approved column to remove a fake report.
