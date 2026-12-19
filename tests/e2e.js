@@ -10,13 +10,13 @@ function fakeFetch(u,o){ if(String(u)==='data.json') return Promise.resolve({jso
   if(!String(u).startsWith(EXEC)) return Promise.reject(new Error('blocked '+u));
   const out = o&&o.method==='POST' ? ctx.doPost({postData:{contents:o.body}}) : ctx.doGet({parameter:Object.fromEntries(new URL(u).searchParams)});
   return Promise.resolve({json:()=>Promise.resolve(JSON.parse(out))}); }
-const cfg=u=>fs.readFileSync(R+'config.js','utf8').replace('REPORTS_URL: ""','REPORTS_URL: "'+u+'", SCRIPT_TIMEOUT_MS: 5');
+const cfg=u=>fs.readFileSync(R+'config.js','utf8').replace(/REPORTS_URL: "[^"]*"/,'REPORTS_URL: "'+u+'", SCRIPT_TIMEOUT_MS: 5');
 const inline=f=>'<script>'+fs.readFileSync(R+f,'utf8')+'</script>';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let ok=0,bad=0;const check=(name,cond)=>{cond?ok++:bad++;console.log((cond?'PASS ':'FAIL ')+name)};
 // ---- report page ----
 function report(dev){
-  const html=fs.readFileSync(R+'report/index.html','utf8').replace('<script src="../config.js"></script>','<script>'+cfg(EXEC)+'</script>').replace('<script src="../mohallas.js"></script>',inline('mohallas.js'));
+  const html=fs.readFileSync(R+'report/index.html','utf8').replace(/<script src="\.\.\/config\.js[^"]*"><\/script>/,'<script>'+cfg(EXEC)+'</script>').replace('<script src="../mohallas.js"></script>',inline('mohallas.js'));
   const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://tajbellucci.github.io/lyari-3d-map/report/?ref=map',beforeParse(w){w.scrollTo=()=>{};w.fetch=fakeFetch;w.localStorage.setItem('lom-device',dev);}});
   return dom.window.document;
 }
@@ -46,7 +46,7 @@ function stubL(w,log){
 function mapPage(url,{qs='',noLib=false,lang,flatLib=false,snap=false}={}){
   const log={};
   let c=cfg(url); if(snap) c=c.replace('SNAPSHOT_DATE: ""','SNAPSHOT_DATE: "2027-01-20"').replace('SNAPSHOT_DATA: ""','SNAPSHOT_DATA: "data.json"');
-  let html=fs.readFileSync(R+'index.html','utf8').replace('<script src="config.js"></script>','<script>'+c+'</script>')
+  let html=fs.readFileSync(R+'index.html','utf8').replace(/<script src="config\.js[^"]*"><\/script>/,'<script>'+c+'</script>')
     .replace('<script src="mohallas.js"></script>',inline('mohallas.js')).replace(/<script src="issues-data.js[^"]*"><\/script>/,inline('issues-data.js'))
     .replace(/<script src="https:\/\/unpkg[^>]*><\/script>/,'').replace(/<script src="app.js[^"]*"><\/script>/,inline('app.js'));
   const errs=[];
