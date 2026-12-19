@@ -50,7 +50,8 @@
   .photo input { display:none; }
   .photo label { display:inline-block; border:1px dashed var(--line); border-radius:12px; padding:10px 14px; cursor:pointer; font-size:17px; }
   .photo img { display:block; max-width:100%; border-radius:10px; margin-top:8px; }
-  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .hp { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; opacity:0; pointer-events:none; }
+  html, body { overflow-x:hidden; }
   .done { text-align:center; }
   .done .tick { font-size:56px; line-height:1; }
   .done .count { background:var(--card); border-radius:14px; padding:14px; margin:14px 0; font-size:18px; }
@@ -193,7 +194,7 @@
     var n = { s1: 1, s1b: 1, s2: 2, s3: 3, s4: 3 }[id];
     var bars = document.querySelectorAll("#progress span");
     for (var i = 0; i < bars.length; i++) bars[i].classList.toggle("on", i < n);
-    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
   }
 
   // Step 1
