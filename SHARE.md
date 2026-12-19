@@ -175,3 +175,63 @@ https://tajbellucci.github.io/lyari-3d-map/report/?ref=water-comm
 Caption: لیاری کا پانی کہاں جاتا ہے؟ ان کے اپنے الفاظ، 24 سال کا ریکارڈ۔ اپنی گلی کا حال بتائیں، لنک بائیو میں۔ نام نہیں پوچھا جاتا۔
 Bio link: the TikTok link above.
 Pinned comment: ذرائع ویڈیو کے آخر میں ہیں۔ رپورٹ کا لنک بائیو میں: علاقہ، مسئلہ، کب سے۔ نام نہیں۔
+
+## Captions that pull in reports (19 Dec 2026)
+
+Report link tags: `elec-fb`, `elec-wa`, `elec-tt`, `elec-comm`. The thank-you screen shares with `wa-share`.
+Promise only what you will do: the weekly mohalla count post (first one Friday 26 Dec).
+
+### 1. Facebook repost of the electricity video (main pick)
+```
+1 لاکھ 40 ہزار لوگوں نے یہ ویڈیو دیکھی۔
+کمنٹ گم ہو جاتے ہیں، گنتی گم نہیں ہوتی۔
+
+آج آپ کی گلی میں کتنے گھنٹے بجلی گئی؟
+آدھے منٹ میں بتائیں:
+https://tajbellucci.github.io/lyari-3d-map/report/?ref=elec-fb
+
+صرف 3 ٹیپ۔ نام نہیں۔ فون نمبر نہیں۔
+
+ہر جمعہ میں بتاؤں گا کس محلے سے سب سے زیادہ رپورٹیں آئیں۔
+پہلی گنتی جمعہ 26 دسمبر کو۔ آپ کا محلہ پیچھے نہ رہے۔
+```
+
+### 2. Facebook, mohalla challenge
+```
+لیاری کا کون سا محلہ سب سے زیادہ اندھیرے میں ہے؟
+چاکیواڑہ؟ بغدادی؟ دریا آباد؟ نوا آباد؟
+
+اندازے نہیں، گنتی چاہیے۔
+اپنی گلی کا حال یہاں بتائیں:
+https://tajbellucci.github.io/lyari-3d-map/report/?ref=elec-fb
+
+پانی نہیں آ رہا، گٹر ابل رہا ہے یا بجلی نہیں، تینوں یہاں بتا سکتے ہیں۔
+جمعہ 26 دسمبر کو محلہ وار نتیجہ آئے گا۔
+```
+
+### 3. First comment (pin it)
+```
+رپورٹ کا لنک: https://tajbellucci.github.io/lyari-3d-map/report/?ref=elec-comm
+روز کا حال بتائیں۔ ہر دن کی رپورٹ الگ گنی جاتی ہے۔
+مسئلہ حل ہو جائے تو وہ بھی بتائیں۔
+```
+
+### 4. WhatsApp forward
+```
+آپ کی گلی میں آج بجلی، پانی یا گٹر کا کیا حال ہے؟
+آدھا منٹ، 3 ٹیپ، نام نہیں:
+https://tajbellucci.github.io/lyari-3d-map/report/?ref=elec-wa
+
+اپنے محلے کے گروپ میں یہ میسج آگے بھیجیں۔ جتنے زیادہ لوگ، اتنی مضبوط آواز۔
+```
+
+### 5. TikTok caption (link in bio)
+```
+آپ کی گلی کتنے گھنٹے اندھیرے میں رہی؟ بایو میں لنک، 3 ٹیپ، نام نہیں۔ جمعہ کو محلہ وار گنتی۔ #لیاری #Lyari #Karachi
+```
+For TikTok, put `https://tajbellucci.github.io/lyari-3d-map/report/?ref=elec-tt` in the bio.
+
+### Replying to comments
+```
+آپ کا مسئلہ گنتی میں شامل کریں، آدھا منٹ لگے گا: https://tajbellucci.github.io/lyari-3d-map/report/?ref=elec-comm
+```
